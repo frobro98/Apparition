@@ -1,6 +1,8 @@
 
 #include "Indirect.h"
 
+#include "Apparition/DescriptorHeap.h"
+
 #include "glTFModel/VulkanglTFModel.h"
 #include "glTFModel/VulkanTexture.h"
 
@@ -73,9 +75,18 @@ AptnCommandPool commandPool;
 StaticArray<AptnCommandBuffer, maxConcurrentFrames> drawCommandBuffers;
 AptnImage depthStencilImage;
 AptnImageView depthStencilView;
+
+struct PushData
+{
+    AptnBufferAddress bufferAddress;
+};
+
+AptnResourceHeap resourceHeap;
+AptnSamplerHeap samplerHeap;
 }
 
 #define USE_SLANG_SHADERS 1
+#define USE_DESCRIPTOR_SETS !USE_SLANG_SHADERS
 
 void InitializeIndirectExample(AptnDevice inDevice)
 {
@@ -242,7 +253,7 @@ void InitializeIndirectExample(AptnDevice inDevice)
     {
         AptnBufferCreationParams bufferParams
         {
-            .usage = AptnBufferUsageFlags::UniformBuffer,
+            .usage = AptnBufferUsageFlags::UniformBuffer | AptnBufferUsageFlags::ShaderDeviceAddress,
             .size = sizeof(UniformData),
             .supportsMappedMemory = true
         };
@@ -255,93 +266,165 @@ void InitializeIndirectExample(AptnDevice inDevice)
         };
     }
 
-    constexpr StaticArray poolSizes = {
-        AptnDescriptorPoolSize
+    // 1. Create descriptor heaps and populate them
+    AptnSamplerHeapCreationParams samplerHeapParams
+    {
+        .samplerCount = 2
+    };
+    samplerHeap = Apparition::CreateSamplerHeap(device, samplerHeapParams);
+
+    const StaticArray samplers =
+    {
+        // Ground
+        AptnSamplerDescriptor
         {
-            .poolType = AptnDescriptor::UniformBuffer,
-            .size = maxConcurrentFrames
+            .filter = AptnSamplerFilter::Linear,
+            .addressModeU = AptnSamplerAddressMode::Mirror,
+            .addressModeV = AptnSamplerAddressMode::Mirror,
+            .mipMode = AptnSamplerMipmapMode::Linear,
+            .maxAnisotropy = 8.f,
+            .maxLod = static_cast<f32>(textures.ground.mipLevels)
         },
-        AptnDescriptorPoolSize
+        // Plants
+        AptnSamplerDescriptor
         {
-            .poolType = AptnDescriptor::CombinedImageSampler,
-            .size = maxConcurrentFrames * 2
+            .addressModeU = AptnSamplerAddressMode::Clamp,
+            .addressModeV = AptnSamplerAddressMode::Clamp,
+            .filter = AptnSamplerFilter::Linear,
+            .maxAnisotropy = 1.f,
+            .minLod = 0.f,
+            .maxLod = (float)textures.plants.mipLevels
         }
     };
-    AptnDescriptorPoolCreationParams poolParams
-    {
-        .poolSizes = poolSizes
-    };
-    descriptorPool = Apparition::CreateDescriptorPool(device, poolParams);
+    Apparition::WriteSamplerDescriptors(samplerHeap, samplers);
+    Apparition::CommitSamplerDescriptors(samplerHeap);
 
-    constexpr StaticArray bindings = {
-         AptnDescriptorSetLayoutDesc
+    AptnResourceHeapCreationParams resourceHeapParams
+    {
+        .imageCount = 2
+    };
+    resourceHeap = Apparition::CreateResourceHeap(device, resourceHeapParams);
+
+    const StaticArray imageDescriptors =
+    {
+        AptnImageDescriptor
         {
-            .binding = 0,
-            .descriptorType = AptnDescriptor::UniformBuffer,
-            .descriptorCount = 1,
-            .shaderStageFlags = AptnShaderStageFlags::Vertex
+            .image = textures.plants.image,
+            .type = AptnDescriptor::SampledImage,
+            .access = AptnImageAccess::ColorRead,
+            .aspect = AptnImageAspectFlags::Color,
+            .baseMipLevel = 0,
+            .mipCount = textures.plants.mipLevels,
+            .layerCount = textures.plants.layerCount,
         },
-        AptnDescriptorSetLayoutDesc
+        AptnImageDescriptor
         {
-            .binding = 1,
-            .descriptorType = AptnDescriptor::CombinedImageSampler,
-            .descriptorCount = 1,
-            .shaderStageFlags = AptnShaderStageFlags::Fragment
+            .image = textures.ground.image,
+            .type = AptnDescriptor::SampledImage,
+            .access = AptnImageAccess::ColorRead,
+            .aspect = AptnImageAspectFlags::Color,
+            .baseMipLevel = 0,
+            .mipCount = textures.ground.mipLevels,
         },
-        AptnDescriptorSetLayoutDesc
-        {
-            .binding = 2,
-            .descriptorType = AptnDescriptor::CombinedImageSampler,
-            .descriptorCount = 1,
-            .shaderStageFlags = AptnShaderStageFlags::Fragment
-        }
     };
+    Apparition::WriteImageResourceDescriptors(resourceHeap, imageDescriptors);
+    Apparition::CommitResourceDescriptors(resourceHeap);
 
-    AptnDescriptorSetLayoutCreationParams layoutParams
+#if USE_DESCRIPTOR_SETS
     {
-        .bindings = bindings
-    };
-    descriptorSetLayout = Apparition::CreateDescriptorSetLayout(device, layoutParams);
-
-    AptnDescriptorSetAllocParams allocParams
-    {
-        .layout = descriptorSetLayout
-    };
-    for (u32 i = 0; i < maxConcurrentFrames; ++i) 
-    {
-        descriptorSets[i] = Apparition::AllocateDescriptorSet(descriptorPool, allocParams);
-
-        DynamicArray<AptnUpdateDescriptorSetDesc> updateDescriptorSets = {
-            AptnUpdateDescriptorSetDesc
+        constexpr StaticArray poolSizes = {
+            AptnDescriptorPoolSize
             {
-                .descriptorSet = descriptorSets[i],
-                .setBinding = 0,
-                .descriptorType = AptnDescriptor::UniformBuffer,
-                .bufferDescriptor = &uniformBuffers[i].descriptorInfo
+                .poolType = AptnDescriptor::UniformBuffer,
+                .size = maxConcurrentFrames
             },
-            AptnUpdateDescriptorSetDesc
+            AptnDescriptorPoolSize
             {
-                .descriptorSet = descriptorSets[i],
-                .setBinding = 1,
-                .descriptorType = AptnDescriptor::CombinedImageSampler,
-                .imageDescriptor = &textures.plants.descriptor
-            },
-            AptnUpdateDescriptorSetDesc
-            {
-                .descriptorSet = descriptorSets[i],
-                .setBinding = 2,
-                .descriptorType = AptnDescriptor::CombinedImageSampler,
-                .imageDescriptor = &textures.ground.descriptor
+                .poolType = AptnDescriptor::CombinedImageSampler,
+                .size = maxConcurrentFrames * 2
             }
         };
-        Apparition::UpdateDescriptorSets(updateDescriptorSets);
-    }
+        AptnDescriptorPoolCreationParams poolParams
+        {
+            .poolSizes = poolSizes
+        };
+        descriptorPool = Apparition::CreateDescriptorPool(device, poolParams);
 
+        constexpr StaticArray bindings = {
+             AptnDescriptorSetLayoutDesc
+            {
+                .binding = 0,
+                .descriptorType = AptnDescriptor::UniformBuffer,
+                .descriptorCount = 1,
+                .shaderStageFlags = AptnShaderStageFlags::Vertex
+            },
+            AptnDescriptorSetLayoutDesc
+            {
+                .binding = 1,
+                .descriptorType = AptnDescriptor::CombinedImageSampler,
+                .descriptorCount = 1,
+                .shaderStageFlags = AptnShaderStageFlags::Fragment
+            },
+            AptnDescriptorSetLayoutDesc
+            {
+                .binding = 2,
+                .descriptorType = AptnDescriptor::CombinedImageSampler,
+                .descriptorCount = 1,
+                .shaderStageFlags = AptnShaderStageFlags::Fragment
+            }
+        };
+
+        AptnDescriptorSetLayoutCreationParams layoutParams
+        {
+            .bindings = bindings
+        };
+        descriptorSetLayout = Apparition::CreateDescriptorSetLayout(device, layoutParams);
+
+        AptnDescriptorSetAllocParams allocParams
+        {
+            .layout = descriptorSetLayout
+        };
+        for (u32 i = 0; i < maxConcurrentFrames; ++i)
+        {
+            descriptorSets[i] = Apparition::AllocateDescriptorSet(descriptorPool, allocParams);
+
+            DynamicArray<AptnUpdateDescriptorSetDesc> updateDescriptorSets = {
+                AptnUpdateDescriptorSetDesc
+                {
+                    .descriptorSet = descriptorSets[i],
+                    .setBinding = 0,
+                    .descriptorType = AptnDescriptor::UniformBuffer,
+                    .bufferDescriptor = &uniformBuffers[i].descriptorInfo
+                },
+                AptnUpdateDescriptorSetDesc
+                {
+                    .descriptorSet = descriptorSets[i],
+                    .setBinding = 1,
+                    .descriptorType = AptnDescriptor::CombinedImageSampler,
+                    .imageDescriptor = &textures.plants.descriptor
+                },
+                AptnUpdateDescriptorSetDesc
+                {
+                    .descriptorSet = descriptorSets[i],
+                    .setBinding = 2,
+                    .descriptorType = AptnDescriptor::CombinedImageSampler,
+                    .imageDescriptor = &textures.ground.descriptor
+                }
+            };
+            Apparition::UpdateDescriptorSets(updateDescriptorSets);
+        }
+    }
     const StaticArray descriptorSetLayouts = { descriptorSetLayout };
+#endif
+
     // Create pipelines
     AptnPipelineDescription pipelineDesc
     { 
+#if USE_DESCRIPTOR_SETS
         .descriptorSets = descriptorSetLayouts
+#else
+        .useDescriptorHeaps = true
+#endif
     };
 
     AptnVertexInputPipelineState indirectVertexInput;
@@ -425,6 +508,7 @@ void InitializeIndirectExample(AptnDevice inDevice)
             };
             AptnVertexInputPipelineStateCreationParams vertexInputParams
             {
+                .pipelineDesc = pipelineDesc,
                 .primitiveTopology = AptnPrimitiveTopology::TriangleList,
                 .attributes = attributes,
                 .bindings = bindings
@@ -474,6 +558,7 @@ void InitializeIndirectExample(AptnDevice inDevice)
             };
             AptnVertexInputPipelineStateCreationParams vertexInputParams =
             {
+                .pipelineDesc = pipelineDesc,
                 .primitiveTopology = AptnPrimitiveTopology::TriangleList,
                 .attributes = attributes,
                 .bindings = bindings
@@ -765,6 +850,7 @@ void TickIndirectExample()
     };
     Apparition::SetViewportAndScissor(commandBuffer, viewportDesc, scissorDesc);
 
+#if USE_DESCRIPTOR_SETS
     const StaticArray descriptorSetLayouts = { descriptorSetLayout };
     AptnPipelineDescription pipelineDesc = { .descriptorSets = descriptorSetLayouts };
 
@@ -776,6 +862,19 @@ void TickIndirectExample()
         .firstSet = 0
     };
     Apparition::BindDescriptorSets(commandBuffer, bindDSDesc);
+#else
+    Apparition::BindResourceHeap(commandBuffer, resourceHeap);
+    Apparition::BindSamplerHeap(commandBuffer, samplerHeap);
+
+    PushData pushData{};
+    pushData.bufferAddress = Apparition::GetBufferDeviceAddress(uniformBuffers[currentBuffer].buffer);
+    AptnPushDataDesc pushDataDesc
+    {
+        .dataAddress = &pushData,
+        .dataSize = sizeof(PushData)
+    };
+    Apparition::PushData(commandBuffer, pushDataDesc);
+#endif
 
     // Skysphere
     Apparition::BindGraphicsPipeline(commandBuffer, pipelines.skysphere);

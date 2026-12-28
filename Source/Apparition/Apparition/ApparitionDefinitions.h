@@ -45,6 +45,7 @@ ENUM_CLASS_OPERATORS(AptnBufferUsageFlags);
 
 enum class AptnImageFormat
 {
+    Invalid,
     RGB_8norm,
     RGB_8u,
     RGB_16f,
@@ -60,7 +61,6 @@ enum class AptnImageFormat
     DS_32f_8u,
     DS_24f_8u,
     D_32f,
-    Invalid,
 
     Count
 };

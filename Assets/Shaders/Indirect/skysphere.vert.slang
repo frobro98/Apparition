@@ -16,19 +16,19 @@ struct VSOutput
     float2 UV;
 };
 
-struct UBO
+struct TransformsReference
 {
     float4x4 projection;
     float4x4 modelview;
 };
-ConstantBuffer<UBO> ubo;
 
 [shader("vertex")]
-VSOutput vertexMain(VSInput input)
+VSOutput vertexMain(VSInput input, TransformsReference* transformsReference)
 {
     VSOutput output;
     output.UV = input.UV;
     // Skysphere always at center, only use rotation part of modelview matrix
-    output.Pos = mul(ubo.projection, float4(mul((float3x3)ubo.modelview, input.Pos.xyz), 1));
+    TransformsReference transforms = *transformsReference;
+    output.Pos = mul(transforms.projection, float4(mul((float3x3)transforms.modelview, input.Pos.xyz), 1));
     return output;
 }

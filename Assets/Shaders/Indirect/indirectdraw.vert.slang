@@ -26,19 +26,20 @@ struct VSOutput
     float3 LightVec;
 };
 
-struct UBO
+struct TransformsReference
 {
     float4x4 projection;
     float4x4 modelview;
 };
-ConstantBuffer<UBO> ubo;
 
 [shader("vertex")]
-VSOutput vertexMain(VSInput input)
+VSOutput vertexMain(VSInput input, TransformsReference *transformsReference)
 {
     VSOutput output;
     output.Color = input.Color;
     output.UV = float3(input.UV, input.instanceTexIndex);
+
+    TransformsReference transforms = *transformsReference;
 
     float4x4 mx, my, mz;
 
@@ -75,9 +76,9 @@ VSOutput vertexMain(VSInput input)
 
     float4 pos = mul(rotMat, float4((input.Pos.xyz * input.instanceScale) + input.instancePos, 1.0));
 
-    output.Pos = mul(ubo.projection, mul(ubo.modelview, pos));
+    output.Pos = mul(transforms.projection, mul(transforms.modelview, pos));
 
-    float4 wPos = mul(ubo.modelview, float4(pos.xyz, 1.0));
+    float4 wPos = mul(transforms.modelview, float4(pos.xyz, 1.0));
     float4 lPos = float4(0.0, -5.0, 0.0, 1.0);
     output.LightVec = lPos.xyz - pos.xyz;
     output.ViewVec = -pos.xyz;

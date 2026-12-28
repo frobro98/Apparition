@@ -138,16 +138,14 @@ public:
 	AptnSamplerHeap CreateSamplerHeap(AptnDevice device, const AptnSamplerHeapCreationParams& params);
 	void DestroySamplerHeap(AptnSamplerHeap samplerHeap);
 
-	void WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, u64 samplerDescriptorCount, const AptnSamplerDescriptor* samplerDescriptors);
+	void WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, ArrayView<const AptnSamplerDescriptor> samplerDescriptors);
 	void CommitSamplerDescriptors(AptnSamplerHeap samplerHeap);
 
 	AptnResourceHeap CreateResourceHeap(AptnDevice device, const AptnResourceHeapCreationParams& params);
 	void DestroyResourceHeap(AptnResourceHeap resourceHeap);
 
-	void WriteBufferAddressDescriptor(AptnResourceHeap resourceHeap, const AptnBufferAddressDescriptor& bufferAddrDescriptor);
-	void WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor& imageDescriptor);
-	void WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, const AptnBufferAddressDescriptor* bufferAddrDescriptors, u64 descriptorCount);
-	void WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor* imageDescriptors, u64 descriptorCount);
+	void WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnBufferAddressDescriptor> bufferAddrDescriptors);
+	void WriteImageResourceDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnImageDescriptor> imageDescriptors);
 	void CommitResourceDescriptors(AptnResourceHeap resourceHeap);
 #pragma endregion
 private:

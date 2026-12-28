@@ -14,13 +14,18 @@ struct VSOutput
     float3 LightVec;
 };
 
-[[vk::binding(1, 0)]]
-Sampler2DArray samplerArray;
+//[[vk::binding(1, 0)]]
+//Sampler2DArray samplerArray;
+
+static const uint plantsIndex = 0;
 
 [shader("fragment")]
 float4 fragmentMain(VSOutput input)
 {
-    float4 color = samplerArray.Sample(input.UV);
+    Texture2DArray plantsArray = ResourceDescriptorHeap[plantsIndex];
+    SamplerState sampler = SamplerDescriptorHeap[plantsIndex];
+
+    float4 color = plantsArray.Sample(sampler, input.UV);
 
 	if (color.a < 0.5)
 	{
@@ -31,5 +36,5 @@ float4 fragmentMain(VSOutput input)
 	float3 L = normalize(input.LightVec);
 	float3 ambient = float3(0.65, 0.65, 0.65);
 	float3 diffuse = max(dot(N, L), 0.0) * input.Color;
-	return float4((ambient + diffuse) * color.rgb, 1.0);
+    return float4((ambient + diffuse) * color.rgb, 1.0);
 }

@@ -18,18 +18,19 @@ struct VSOutput
     float2 UV;
 };
 
-struct UBO
+struct TransformsReference
 {
     float4x4 projection;
     float4x4 modelview;
 };
-ConstantBuffer<UBO> ubo;
 
 [shader("vertex")]
-VSOutput vertexMain(VSInput input)
+VSOutput vertexMain(VSInput input, TransformsReference *transformsReference)
 {
     VSOutput output;
     output.UV = input.UV * 32.0;
-    output.Pos = mul(ubo.projection, mul(ubo.modelview, float4(input.Pos.xyz, 1.0)));
+
+    TransformsReference transforms = *transformsReference;
+    output.Pos = mul(transforms.projection, mul(transforms.modelview, float4(input.Pos.xyz, 1.0)));
     return output;
 }

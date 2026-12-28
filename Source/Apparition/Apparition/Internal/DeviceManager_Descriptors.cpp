@@ -348,16 +348,16 @@ void DeviceManager::DestroySamplerHeap(AptnSamplerHeap samplerHeap)
     PushFreedHandleIndex(deviceInternal.samplerHeapsHandlePool, GetHandleIndex(samplerHeap));
 }
 
-void DeviceManager::WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, u64 samplerDescriptorCount, const AptnSamplerDescriptor* samplerDescriptors)
+void DeviceManager::WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, ArrayView<const AptnSamplerDescriptor> samplerDescriptors)
 {
     SamplerHeapInternal& heapInternal = GetSamplerHeapInternal(samplerHeap);
     const uptr samplerEnd = reinterpret_cast<uptr>(heapInternal.pHeapEnd);
     const uptr samplerCurrent = reinterpret_cast<uptr>(heapInternal.pSamplerCurrent);
     const uptr samplerBytesLeft = samplerEnd - samplerCurrent;
-    Assert((samplerCurrent + (heapInternal.samplerDescriptorSize * samplerDescriptorCount)) < samplerEnd);
-    Assert((heapInternal.pendingSamplerDescriptors.Size() * heapInternal.samplerDescriptorSize) + (samplerDescriptorCount * heapInternal.samplerDescriptorSize) < samplerBytesLeft);
+    Assert((samplerCurrent + (heapInternal.samplerDescriptorSize * samplerDescriptors.Size())) < samplerEnd);
+    Assert((heapInternal.pendingSamplerDescriptors.Size() * heapInternal.samplerDescriptorSize) + (samplerDescriptors.Size() * heapInternal.samplerDescriptorSize) < samplerBytesLeft);
 
-    heapInternal.pendingSamplerDescriptors.AddRange(samplerDescriptors, samplerDescriptorCount);
+    heapInternal.pendingSamplerDescriptors.AddRange(samplerDescriptors.GetData(), samplerDescriptors.Size());
 }
 
 void DeviceManager::CommitSamplerDescriptors(AptnSamplerHeap samplerHeap)
@@ -498,46 +498,20 @@ void DeviceManager::DestroyResourceHeap(AptnResourceHeap resourceHeap)
     PushFreedHandleIndex(deviceInternal.resourceHeapsHandlePool, GetHandleIndex(resourceHeap));
 }
 
-void DeviceManager::WriteBufferAddressDescriptor(AptnResourceHeap resourceHeap, const AptnBufferAddressDescriptor& bufferAddr)
-{
-    ResourceHeapInternal& heapInternal = GetResourceHeapInternal(resourceHeap);
-    const uptr bdaStart = reinterpret_cast<uptr>(heapInternal.heapData);
-    const uptr bdaEnd = bdaStart + heapInternal.bufferDescriptorBlockSize;
-    const uptr bdaCurrent = reinterpret_cast<uptr>(heapInternal.pBDACurrent);
-    const uptr bdaBytesLeft = bdaEnd - bdaCurrent;
-    Assert((bdaCurrent + heapInternal.bufferDescriptorSize) < bdaEnd);
-    Assert(heapInternal.pendingBufferDescriptors.Size() * heapInternal.bufferDescriptorSize < bdaBytesLeft);
-
-    heapInternal.pendingBufferDescriptors.Add(bufferAddr);
-}
-
-void DeviceManager::WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor& imageDescriptor)
-{
-    ResourceHeapInternal& heapInternal = GetResourceHeapInternal(resourceHeap);
-    const uptr imgStart = reinterpret_cast<uptr>(heapInternal.heapData) + heapInternal.bufferDescriptorBlockSize;
-    const uptr imgEnd = imgStart + heapInternal.imageDescriptorBlockSize;
-    const uptr imgCurrent = reinterpret_cast<uptr>(heapInternal.pImgCurrent);
-    const uptr imgBytesLeft = imgEnd - imgCurrent;
-    Assert((imgCurrent + heapInternal.imageDescriptorSize) < imgEnd);
-    Assert(heapInternal.pendingImageDescriptors.Size() * heapInternal.imageDescriptorSize < imgBytesLeft);
-
-    heapInternal.pendingImageDescriptors.Add(imageDescriptor);
-}
-
-void DeviceManager::WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, const AptnBufferAddressDescriptor* bufferAddrDescriptors, u64 descriptorCount)
+void DeviceManager::WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnBufferAddressDescriptor> bufferAddrDescriptors)
 {
     ResourceHeapInternal& heapInternal = GetResourceHeapInternal(resourceHeap);
     const uptr bdaStart = reinterpret_cast<size_t>(heapInternal.heapData);
     const uptr bdaEnd = bdaStart + heapInternal.bufferDescriptorBlockSize;
     const uptr bdaCurrent = reinterpret_cast<size_t>(heapInternal.pBDACurrent);
     const uptr bdaBytesLeft = bdaEnd - bdaCurrent;
-    Assert((bdaCurrent + heapInternal.bufferDescriptorSize * descriptorCount) < bdaEnd);
-    Assert(heapInternal.pendingBufferDescriptors.Size() * heapInternal.bufferDescriptorSize + heapInternal.bufferDescriptorSize * descriptorCount < bdaBytesLeft);
+    Assert((bdaCurrent + heapInternal.bufferDescriptorSize * bufferAddrDescriptors.Size()) <= bdaEnd);
+    Assert(heapInternal.pendingBufferDescriptors.Size() * heapInternal.bufferDescriptorSize + heapInternal.bufferDescriptorSize * bufferAddrDescriptors.Size() <= bdaBytesLeft);
 
-    heapInternal.pendingBufferDescriptors.AddRange(bufferAddrDescriptors, descriptorCount);
+    heapInternal.pendingBufferDescriptors.AddRange(bufferAddrDescriptors.GetData(), bufferAddrDescriptors.Size());
 }
 
-void DeviceManager::WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor* imageDescriptors, u64 descriptorCount)
+void DeviceManager::WriteImageResourceDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnImageDescriptor> imageDescriptors)
 {
     ResourceHeapInternal& heapInternal = GetResourceHeapInternal(resourceHeap);
     const uptr imgStart = reinterpret_cast<uptr>(heapInternal.heapData) + heapInternal.bufferDescriptorBlockSize;
@@ -545,10 +519,10 @@ void DeviceManager::WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, 
     const uptr imgCurrent = reinterpret_cast<uptr>(heapInternal.pImgCurrent);
     const uptr imgBytesLeft = imgEnd - imgCurrent;
     const uptr imgPendingBytes = heapInternal.pendingImageDescriptors.Size() * heapInternal.imageDescriptorSize;
-    const uptr imgAdditionalBytes = heapInternal.imageDescriptorSize * descriptorCount;
-    Assert(imgPendingBytes + imgAdditionalBytes < imgBytesLeft);
+    const uptr imgAdditionalBytes = heapInternal.imageDescriptorSize * imageDescriptors.Size();
+    Assert(imgPendingBytes + imgAdditionalBytes <= imgBytesLeft);
 
-    heapInternal.pendingImageDescriptors.AddRange(imageDescriptors, descriptorCount);
+    heapInternal.pendingImageDescriptors.AddRange(imageDescriptors.GetData(), imageDescriptors.Size());
 }
 
 void DeviceManager::CommitResourceDescriptors(AptnResourceHeap resourceHeap)
@@ -612,14 +586,14 @@ void DeviceManager::CommitResourceDescriptors(AptnResourceHeap resourceHeap)
                     .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
                     .image = imageInternal.vkHandle,
                     // TODO - Support multiple view types
-                    .viewType = VK_IMAGE_VIEW_TYPE_2D,
-                    .format = ApparitionFormatToVk(imageDescriptor.format),
+                    .viewType = imageDescriptor.layerCount == 1 ? VK_IMAGE_VIEW_TYPE_2D : VK_IMAGE_VIEW_TYPE_2D_ARRAY,
+                    .format = ApparitionFormatToVk(imageInternal.format),
                     .subresourceRange =
                      {
                         .aspectMask = ApparitionImageAspectToVk(imageDescriptor.aspect),
                         .baseMipLevel = imageDescriptor.baseMipLevel,
                         .levelCount = imageDescriptor.mipCount,
-                        .layerCount = 1
+                        .layerCount = imageDescriptor.layerCount
                      }
                 });
             imageDescriptors.Add(

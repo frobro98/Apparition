@@ -10,11 +10,16 @@ struct VSOutput
     float2 UV;
 };
 
-[[vk::binding(2,0)]] Sampler2D samplerColor;
+//[[vk::binding(2,0)]] Sampler2D samplerColor;
+
+static const uint groundIndex = 0;
 
 [shader("fragment")]
 float4 fragmentMain(VSOutput input)
 {
-    float4 color = samplerColor.Sample(input.UV);
+    Texture2D groundTexture = ResourceDescriptorHeap[groundIndex];
+    SamplerState sampler = SamplerDescriptorHeap[groundIndex];
+
+    float4 color = groundTexture.Sample(sampler, input.UV);
 	return float4(color.rgb, 1.0);
 }

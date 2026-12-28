@@ -176,7 +176,7 @@ enum class ExampleType
 	DescriptorHeap
 };
 
-static constexpr ExampleType exampleToRun = ExampleType::DescriptorHeap;
+static constexpr ExampleType exampleToRun = ExampleType::Indirect;
 
 extern bool windowOpen;
 Window* window = nullptr;

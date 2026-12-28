@@ -134,14 +134,14 @@ void WriteSamplerDescriptor(AptnSamplerHeap samplerHeap, const AptnSamplerDescri
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    deviceManager.WriteSamplerDescriptors(samplerHeap, 1, &samplerDescriptor);
+    deviceManager.WriteSamplerDescriptors(samplerHeap, { &samplerDescriptor, 1 });
 }
 
-void WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, u64 samplerDescriptorCount, const AptnSamplerDescriptor* samplerDescriptors)
+void WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, ArrayView<const AptnSamplerDescriptor> samplerDescriptors)
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    deviceManager.WriteSamplerDescriptors(samplerHeap, samplerDescriptorCount, samplerDescriptors);
+    deviceManager.WriteSamplerDescriptors(samplerHeap, samplerDescriptors);
 }
 
 void CommitSamplerDescriptors(AptnSamplerHeap samplerHeap)
@@ -155,28 +155,28 @@ void WriteBufferAddressDescriptor(AptnResourceHeap resourceHeap, const AptnBuffe
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    deviceManager.WriteBufferAddressDescriptor(resourceHeap, bufferAddrDescriptor);
+    deviceManager.WriteBufferAddressDescriptors(resourceHeap, { &bufferAddrDescriptor, 1 });
 }
 
 void WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor& imageDescriptor)
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    deviceManager.WriteImageResourceDescriptor(resourceHeap, imageDescriptor);
+    deviceManager.WriteImageResourceDescriptors(resourceHeap, { &imageDescriptor, 1 });
 }
 
-void WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, const AptnBufferAddressDescriptor* bufferAddrDescriptors, u64 descriptorCount)
+void WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnBufferAddressDescriptor> bufferAddrDescriptors)
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    deviceManager.WriteBufferAddressDescriptors(resourceHeap, bufferAddrDescriptors, descriptorCount);
+    deviceManager.WriteBufferAddressDescriptors(resourceHeap, bufferAddrDescriptors);
 }
 
-void WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor* imageDescriptors, u64 descriptorCount)
+void WriteImageResourceDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnImageDescriptor> imageDescriptors)
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    deviceManager.WriteImageResourceDescriptor(resourceHeap, imageDescriptors, descriptorCount);
+    deviceManager.WriteImageResourceDescriptors(resourceHeap, imageDescriptors);
 }
 
 void CommitResourceDescriptors(AptnResourceHeap resourceHeap)

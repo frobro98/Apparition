@@ -3,7 +3,8 @@
 #include "Containers/Map.h"
 #include "Utilities/Array.hpp"
 
-static VkFormat vkFormats[] = {
+static constexpr VkFormat vkFormats[] = {
+    VK_FORMAT_UNDEFINED,             // Invalid
     VK_FORMAT_R8G8B8_UNORM,         // RGB_8norm
     VK_FORMAT_R8G8B8_UINT,          // RGB_8u
     VK_FORMAT_R16G16B16_SFLOAT,     // RGB_16f
@@ -19,9 +20,9 @@ static VkFormat vkFormats[] = {
     VK_FORMAT_D32_SFLOAT_S8_UINT,   // DS_32f_8u
     VK_FORMAT_D24_UNORM_S8_UINT,    // DS_24f_8u
     VK_FORMAT_D32_SFLOAT,           // D_32f
-    VK_FORMAT_UNDEFINED             // Invalid
 };
-static_assert(ArraySize(vkFormats) == (u32)AptnImageFormat::Count);
+static_assert(vkFormats[EnumAsUnderlyingValue(AptnImageFormat::Invalid)] == VK_FORMAT_UNDEFINED);
+static_assert(ArraySize(vkFormats) == EnumAsUnderlyingValue(AptnImageFormat::Count));
 
 static Map<VkFormat, AptnImageFormat> VkFormatToImageFormat;
 
@@ -52,6 +53,6 @@ AptnImageFormat VkFormatToApparition(VkFormat format)
 
 VkFormat ApparitionFormatToVk(AptnImageFormat imageFormat)
 {
-    const u32 indexFormat = (u32)imageFormat;
+    const u32 indexFormat = EnumAsUnderlyingValue(imageFormat);
     return vkFormats[indexFormat];
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BasicTypes/Intrinsics.hpp"
+#include "Containers/ArrayView.hpp"
 #include "Apparition/Buffer.h"
 #include "Apparition/Device.h"
 #include "Apparition/Image.h"
@@ -77,10 +78,10 @@ struct AptnImageDescriptor
     AptnImage image = { AptnInvalidHandle };
     AptnDescriptor type = AptnDescriptor::None;
     AptnImageAccess access = AptnImageAccess::Undefined;
-    AptnImageFormat format = AptnImageFormat::Invalid;
     AptnImageAspectFlags aspect = AptnImageAspectFlags::Color;
     u32 mipCount = 1;
     u32 baseMipLevel = 0;
+    u32 layerCount = 1;
 };
 
 namespace Apparition
@@ -89,7 +90,7 @@ APPARITION_API AptnSamplerHeap CreateSamplerHeap(AptnDevice device, const AptnSa
 APPARITION_API void DestroySamplerHeap(AptnSamplerHeap samplerHeap);
 
 APPARITION_API void WriteSamplerDescriptor(AptnSamplerHeap samplerHeap, const AptnSamplerDescriptor& samplerDescriptor);
-APPARITION_API void WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, u64 samplerDescriptorCount, const AptnSamplerDescriptor* samplerDescriptors);
+APPARITION_API void WriteSamplerDescriptors(AptnSamplerHeap samplerHeap, ArrayView<const AptnSamplerDescriptor> samplerDescriptors);
 APPARITION_API void CommitSamplerDescriptors(AptnSamplerHeap samplerHeap);
 
 APPARITION_API AptnResourceHeap CreateResourceHeap(AptnDevice device, const AptnResourceHeapCreationParams& params);
@@ -97,8 +98,8 @@ APPARITION_API void DestroyResourceHeap(AptnResourceHeap resourceHeap);
 
 APPARITION_API void WriteBufferAddressDescriptor(AptnResourceHeap resourceHeap, const AptnBufferAddressDescriptor& bufferAddr);
 APPARITION_API void WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor& imageDescriptor);
-APPARITION_API void WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, const AptnBufferAddressDescriptor* bufferAddrDescriptors, u64 descriptorCount);
-APPARITION_API void WriteImageResourceDescriptor(AptnResourceHeap resourceHeap, const AptnImageDescriptor* imageDescriptors, u64 descriptorCount);
+APPARITION_API void WriteBufferAddressDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnBufferAddressDescriptor> bufferAddrDescriptors);
+APPARITION_API void WriteImageResourceDescriptors(AptnResourceHeap resourceHeap, ArrayView<const AptnImageDescriptor> imageDescriptors);
 APPARITION_API void CommitResourceDescriptors(AptnResourceHeap resourceHeap);
 
 APPARITION_API u64 QueryHeapCapacity(AptnSamplerHeap samplerHeap);

@@ -119,8 +119,8 @@ void InitializeDescriptorHeapsExample(AptnDevice inDevice)
 	};
 	resourceHeap = Apparition::CreateResourceHeap(device, resourceHeapParams);
 
-	const StaticArray<Vector4, 2> positions = { Vector4{-1.5f, 0.f, 0.f, 0.f}, Vector4{1.5, 0.f, 0.f, 0.f} };
-	const StaticArray<Vector4, 2> colors = { Vector4{.5, 1.f, .5f, 0.f}, Vector4{.5f, .5f, 1.f, 0.f} };
+	const StaticArray positions = { Vector4{-1.5f, 0.f, 0.f, 0.f}, Vector4{1.5, 0.f, 0.f, 0.f} };
+	const StaticArray colors = { Vector4{.5, 1.f, .5f, 0.f}, Vector4{.5f, .5f, 1.f, 0.f} };
 
 	for (u32 i = 0; i < modelDataBuffers.Size(); ++i)
 	{
@@ -155,7 +155,6 @@ void InitializeDescriptorHeapsExample(AptnDevice inDevice)
 			.aspect = AptnImageAspectFlags::Color,
 			.baseMipLevel = 0,
 			.mipCount = texture.mipLevels,
-			.format = texture.format,
 			.image = texture.image,
 			.type = AptnDescriptor::SampledImage
 		};
