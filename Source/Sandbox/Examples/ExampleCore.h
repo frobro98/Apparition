@@ -22,6 +22,8 @@
 #include "Apparition/Queue.h"
 #include "Apparition/Pipeline.h"
 
+#include "SlangCompiler.h"
+
 // Sandbox includes
 #include "Window/Window.h"
 
@@ -55,21 +57,37 @@ constexpr const tchar* SandboxShaderBasePath()
 inline MemoryBuffer LoadShader(const char* shaderFile)
 {
 	MemoryBuffer shaderCode;
-	FileSystem::Handle vertHandle;
+	FileSystem::Handle fileHandle;
 	Path fullShaderPath = Path(SandboxShaderBasePath()) / shaderFile;
-	if (FileSystem::OpenFile(vertHandle, fullShaderPath.GetString(), FileMode::Read))
+	if (FileSystem::OpenFile(fileHandle, fullShaderPath.GetString(), FileMode::Read))
 	{
-		u64 fileSize = FileSystem::FileSize(vertHandle);
+		u64 fileSize = FileSystem::FileSize(fileHandle);
 		MemoryBuffer file{ fileSize };
-		if (FileSystem::ReadFile(vertHandle, file.GetData(), (u32)fileSize))
+		if (FileSystem::ReadFile(fileHandle, file.GetData(), (u32)fileSize))
 		{
 			file.CopyTo(shaderCode);
 		}
 
-		FileSystem::CloseFile(vertHandle);
+		FileSystem::CloseFile(fileHandle);
 	}
 
 	return shaderCode;
+}
+
+inline CompiledShader LoadAndCompileSlangShader(const char* shaderFile)
+{
+	const Path shaderPath = Path(SandboxShaderBasePath()) / shaderFile;
+	const Path shaderDirectory = shaderPath.GetDirectoryPath();
+	StaticArray<StringView, 1> paths = { shaderDirectory.GetString() };
+	CompilerOptions options;
+	options.searchPaths = paths;
+	options.compileDebug = true;
+	
+	options.shaderFilename = shaderPath.GetFileNameWithoutExtension();
+
+	SlangCompiler compiler(options);
+
+	return compiler.CompileModule();
 }
 
 // HACK: Window exposing to every example

@@ -28,12 +28,16 @@ PFN_vkCmdBindSamplerHeapEXT vkCmdBindSamplerHeapEXT_ = nullptr;
 PFN_vkWriteSamplerDescriptorsEXT vkWriteSamplerDescriptorsEXT_ = nullptr;
 PFN_vkCmdPushDataEXT vkCmdPushDataEXT_ = nullptr;
 
+#define USE_VALIDATION_LAYERS 1
+
+#if USE_VALIDATION_LAYERS
 constexpr const tchar* validationLayers[] = {
 	"VK_LAYER_KHRONOS_validation",
 	"VK_LAYER_KHRONOS_shader_object",
 	"VK_LAYER_KHRONOS_synchronization2",
 	"VK_LAYER_LUNARG_api_dump",
 };
+#endif
 
 constexpr const tchar* instanceExtensions[] = {
 	VK_KHR_SURFACE_EXTENSION_NAME,
@@ -66,12 +70,6 @@ static void SetupDescriptorHeapFunctions(VkDevice device)
 	vkCmdBindSamplerHeapEXT_ = reinterpret_cast<PFN_vkCmdBindSamplerHeapEXT>(vkGetDeviceProcAddr(device, "vkCmdBindSamplerHeapEXT"));
 	vkCmdPushDataEXT_ = reinterpret_cast<PFN_vkCmdPushDataEXT>(vkGetDeviceProcAddr(device, "vkCmdPushDataEXT"));
 }
-
-//static void SetupDynamicRenderingFunctions(VkDevice device)
-//{
-//	vkCmdBeginRenderingKHR_ = (PFN_vkCmdBeginRenderingKHR)vkGetDeviceProcAddr(device, "vkCmdBeginRenderingKHR");
-//	vkCmdEndRenderingKHR_ = (PFN_vkCmdEndRenderingKHR)vkGetDeviceProcAddr(device, "vkCmdEndRenderingKHR");
-//}
 
 static VkBool32 VulkanDebugMessengerCallback(
 	VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
@@ -142,8 +140,10 @@ void DeviceManager::Initialize(const AptnInitializeParams& params)
 	VkInstanceCreateInfo instanceInfo;
 	Vk::ZeroInfoStruct(instanceInfo, VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO);
 	instanceInfo.pApplicationInfo = &appInfo;
+#if USE_VALIDATION_LAYERS
 	instanceInfo.enabledLayerCount = (u32)ArraySize(validationLayers);
 	instanceInfo.ppEnabledLayerNames = validationLayers;
+#endif
 	instanceInfo.enabledExtensionCount = (u32)ArraySize(instanceExtensions);
 	instanceInfo.ppEnabledExtensionNames = instanceExtensions;
 	//instanceInfo.pNext = &validationFeatures;
@@ -403,6 +403,10 @@ AptnDevice DeviceManager::CreateDevice(const AptnDeviceCreationParams& params)
 		.runtimeDescriptorArray = VK_TRUE,
 		// Buffer Device Address
 		.bufferDeviceAddress = VK_TRUE,
+		// Vulkan Memory Model
+		.vulkanMemoryModel = VK_TRUE,
+		.vulkanMemoryModelDeviceScope = VK_TRUE,
+		.vulkanMemoryModelAvailabilityVisibilityChains = VK_TRUE
 	};
 
 	// Initialize Vulkan 1.3 features

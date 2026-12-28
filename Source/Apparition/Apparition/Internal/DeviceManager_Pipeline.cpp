@@ -83,24 +83,6 @@ DynamicArray<VkPipelineColorBlendAttachmentState> ApparitionBlendAttachmentsToVk
 
 AptnVertexInputPipelineState DeviceManager::CreateVertexInputPipelineState(AptnDevice device, const AptnVertexInputPipelineStateCreationParams& params)
 {
-    // GraphicsPipelineLibrary setup
-    VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
-    {
-        .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
-        .flags = VK_GRAPHICS_PIPELINE_LIBRARY_VERTEX_INPUT_INTERFACE_BIT_EXT
-    };
-
-    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo;
-    if (params.pipelineDesc.useDescriptorHeaps)
-    {
-        pipelineFlagsInfo =
-        {
-            .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
-            .flags = VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT
-        };
-        libraryInfo.pNext = &pipelineFlagsInfo;
-    }
-
     const DynamicArray<VkVertexInputBindingDescription> vkBindings = ApparitionBindingsToVk(params.bindings);
     Assert(vkBindings.Size() == params.bindings.Size());
     const DynamicArray<VkVertexInputAttributeDescription> vkAttributes = ApparitionAttributesToVk(params.attributes);
@@ -122,18 +104,36 @@ AptnVertexInputPipelineState DeviceManager::CreateVertexInputPipelineState(AptnD
         .primitiveRestartEnable = VK_FALSE
     };
 
+    const VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
+        .flags = VK_GRAPHICS_PIPELINE_LIBRARY_VERTEX_INPUT_INTERFACE_BIT_EXT
+    };
+
+    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
+        .pNext = &libraryInfo,
+        .flags = VK_PIPELINE_CREATE_2_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_2_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT
+    };
+    if (params.pipelineDesc.useDescriptorHeaps)
+    {
+        pipelineFlagsInfo.flags |= VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT;
+    }
+
     const VkGraphicsPipelineCreateInfo pipelineStateInfo
     {
         .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-        .pNext = &libraryInfo,
-        .flags = VK_PIPELINE_CREATE_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT,
+        .pNext = &pipelineFlagsInfo,
+        // This is ignored because of the VkPipelineCreateFlags2CreateInfo is chained
+        //.flags = ,
         .pVertexInputState = &vertexInputInfo,
         .pInputAssemblyState = &inputAssembly
     };
     
     DeviceInternal& deviceInternal = DeviceInternalFrom(device);
     VkPipeline vertexInputState = VK_NULL_HANDLE;
-    VkResult result = vkCreateGraphicsPipelines(deviceInternal.handle, VK_NULL_HANDLE, 1, &pipelineStateInfo, nullptr, &vertexInputState);
+    const VkResult result = vkCreateGraphicsPipelines(deviceInternal.handle, VK_NULL_HANDLE, 1, &pipelineStateInfo, nullptr, &vertexInputState);
     CHECK_VK(result);
     if (result == VK_SUCCESS)
     {
@@ -182,6 +182,7 @@ AptnPrerasterShadersPipelineState DeviceManager::CreatePrerasterShadersPipelineS
     VkPipelineRasterizationStateCreateInfo rasterizer
     {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
+        .rasterizerDiscardEnable = VK_FALSE,
         .polygonMode = ApparitionFillToVk(params.fillMode),
         .cullMode = ApparitionCullToVk(params.cullingMode),
         .frontFace = ApparitionFrontFaceToVk(params.frontFace),
@@ -227,29 +228,30 @@ AptnPrerasterShadersPipelineState DeviceManager::CreatePrerasterShadersPipelineS
     }
 
     // GraphicsPipelineLibrary setup
-    VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
+    const VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
     {
         .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
         .flags = VK_GRAPHICS_PIPELINE_LIBRARY_PRE_RASTERIZATION_SHADERS_BIT_EXT
     };
 
-    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo;
+    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
+        .pNext = &libraryInfo,
+        .flags = VK_PIPELINE_CREATE_2_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_2_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT
+    };
     if (params.pipelineDesc.useDescriptorHeaps)
     {
-        pipelineFlagsInfo =
-        {
-            .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
-            .flags = VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT
-        };
-        libraryInfo.pNext = &pipelineFlagsInfo;
+        pipelineFlagsInfo.flags |= VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT;
     }
 
     // Pipeline State creation
     VkGraphicsPipelineCreateInfo pipelineStateInfo
     {
         .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-        .pNext = &libraryInfo,
-        .flags = VK_PIPELINE_CREATE_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT,
+        .pNext = &pipelineFlagsInfo,
+        // This flags is not used because we're chaining VkPipelineCreateFlags2CreateInfo
+        //.flags = ,
         .stageCount = 1,
         .pStages = &vertStageInfo,
         .pViewportState = &viewportState,
@@ -298,7 +300,7 @@ AptnPrerasterShadersPipelineState DeviceManager::CreatePrerasterShadersPipelineS
 AptnFragmentShaderPipelineState DeviceManager::CreateFragmentShaderPipelineState(AptnDevice device, const AptnFragmentShaderPipelineStateCreationParams& params)
 {
     // Depth/Stencil
-    VkPipelineDepthStencilStateCreateInfo depthStencilState{
+    const VkPipelineDepthStencilStateCreateInfo depthStencilState{
         .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
         .depthTestEnable = params.depthTestEnabled,
         .depthWriteEnable = params.depthWriteEnabled,
@@ -317,7 +319,7 @@ AptnFragmentShaderPipelineState DeviceManager::CreateFragmentShaderPipelineState
     multisampling.alphaToCoverageEnable = VK_FALSE; // Optional
     multisampling.alphaToOneEnable = VK_FALSE; // Optional
 
-    VkShaderModuleCreateInfo shaderInfo{
+    const VkShaderModuleCreateInfo shaderInfo{
         .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
         .codeSize = params.fragmentShader.code.SizeInBytes(),
         .pCode = params.fragmentShader.code.GetData(),
@@ -329,24 +331,6 @@ AptnFragmentShaderPipelineState DeviceManager::CreateFragmentShaderPipelineState
         .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
         .pName = params.fragmentShader.entryName
     };
-
-    // GraphicsPipelineLibrary setup
-    VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
-    {
-        .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
-        .flags = VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT
-    };
-
-    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo;
-    if (params.pipelineDesc.useDescriptorHeaps)
-    {
-        pipelineFlagsInfo =
-        {
-            .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
-            .flags = VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT
-        };
-        libraryInfo.pNext = &pipelineFlagsInfo;
-    }
 
     DeviceInternal& deviceInternal = DeviceInternalFrom(device);
 
@@ -373,12 +357,30 @@ AptnFragmentShaderPipelineState DeviceManager::CreateFragmentShaderPipelineState
         CHECK_VK(result);
     }
 
+    const VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
+        .flags = VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_SHADER_BIT_EXT
+    };
+
+    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
+        .pNext = &libraryInfo,
+        .flags = VK_PIPELINE_CREATE_2_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_2_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT
+    };
+    if (params.pipelineDesc.useDescriptorHeaps)
+    {
+        pipelineFlagsInfo.flags |= VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT;
+    }
+
     // Pipeline State creation
     VkGraphicsPipelineCreateInfo pipelineStateInfo
     {
         .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-        .pNext = &libraryInfo,
-        .flags = VK_PIPELINE_CREATE_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT,
+        .pNext = &pipelineFlagsInfo,
+        // This is ignored because of the VkPipelineCreateFlags2CreateInfo is chained
+        //.flags = ,
         .stageCount = 1,
         .pStages = &fragStageInfo,
         .pMultisampleState = &multisampling,
@@ -424,7 +426,7 @@ AptnFragmentShaderPipelineState DeviceManager::CreateFragmentShaderPipelineState
 AptnFragmentOutputPipelineState DeviceManager::CreateFragmentOutputPipelineState(AptnDevice device, const AptnFragmentOutputPipelineStateCreationParams& params)
 {
     // Color Blending
-    DynamicArray<VkPipelineColorBlendAttachmentState> vkBlendAttachments = ApparitionBlendAttachmentsToVk(params.attachments);
+    const DynamicArray<VkPipelineColorBlendAttachmentState> vkBlendAttachments = ApparitionBlendAttachmentsToVk(params.attachments);
     VkPipelineColorBlendStateCreateInfo colorBlending{};
     colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
     colorBlending.attachmentCount = vkBlendAttachments.Size();
@@ -449,8 +451,8 @@ AptnFragmentOutputPipelineState DeviceManager::CreateFragmentOutputPipelineState
 
 
     // Dynamic Rendering Setup: Gets passed to shader stages
-    DynamicArray<VkFormat> vkFormats = ApparitionFormatsToVk(params.colorAttachmentFormats);
-    VkPipelineRenderingCreateInfoKHR pipelineRenderingCreateInfo = {
+    const DynamicArray<VkFormat> vkFormats = ApparitionFormatsToVk(params.colorAttachmentFormats);
+    const VkPipelineRenderingCreateInfoKHR pipelineRenderingCreateInfo = {
         .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR,
         .viewMask = 0,
         .colorAttachmentCount = vkFormats.Size(),
@@ -459,31 +461,31 @@ AptnFragmentOutputPipelineState DeviceManager::CreateFragmentOutputPipelineState
         .stencilAttachmentFormat = ApparitionFormatToVk(params.stencilAttachmentFormat)
     };
 
-    // GraphicsPipelineLibrary setup
-    VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
+    const VkGraphicsPipelineLibraryCreateInfoEXT libraryInfo
     {
         .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_LIBRARY_CREATE_INFO_EXT,
         .pNext = &pipelineRenderingCreateInfo,
         .flags = VK_GRAPHICS_PIPELINE_LIBRARY_FRAGMENT_OUTPUT_INTERFACE_BIT_EXT
     };
 
-    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo;
+    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
+        .pNext = &libraryInfo,
+        .flags = VK_PIPELINE_CREATE_2_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_2_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT
+    };
     if (params.pipelineDesc.useDescriptorHeaps)
     {
-        pipelineFlagsInfo =
-        {
-            .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
-            .flags = VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT
-        };
-        pipelineRenderingCreateInfo.pNext = &pipelineFlagsInfo;
+        pipelineFlagsInfo.flags |= VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT;
     }
 
     // Pipeline State creation
     const VkGraphicsPipelineCreateInfo pipelineStateInfo
     {
         .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-        .pNext = &libraryInfo,
-        .flags = VK_PIPELINE_CREATE_LIBRARY_BIT_KHR | VK_PIPELINE_CREATE_RETAIN_LINK_TIME_OPTIMIZATION_INFO_BIT_EXT,
+        .pNext = &pipelineFlagsInfo,
+        // This is ignored because of the VkPipelineCreateFlags2CreateInfo is chained
+        //.flags = ,
         .pMultisampleState = &multisampling,
         .pColorBlendState = &colorBlending,
     };

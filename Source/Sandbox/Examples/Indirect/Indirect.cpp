@@ -75,6 +75,8 @@ AptnImage depthStencilImage;
 AptnImageView depthStencilView;
 }
 
+#define USE_SLANG_SHADERS 1
+
 void InitializeIndirectExample(AptnDevice inDevice)
 {
     device = inDevice;
@@ -493,30 +495,49 @@ void InitializeIndirectExample(AptnDevice inDevice)
             .lineWidth = 1.f
         };
         DynamicArray<u32> vertShader;
+        String entryPoint = "main";
         {
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("Indirect/indirectdraw.vert.slang");
+            vertShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
             const MemoryBuffer vertShaderCode = LoadShader("Indirect/indirectdraw.vert.spv");
             vertShader.Resize(vertShaderCode.Size() / sizeof(u32));
             Memcpy(vertShader.GetData(), vertShaderCode.GetData(), vertShaderCode.Size());
+#endif
         }
-        params.vertexShader = { .code = vertShader, .entryName = "main" };
+        params.vertexShader = { .code = vertShader, .entryName = *entryPoint };
         plantsPreraster = Apparition::CreatePrerasterShadersPipelineState(device, params);
 
         {
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("Indirect/ground.vert.slang");
+            vertShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
             const MemoryBuffer vertShaderCode = LoadShader("Indirect/ground.vert.spv");
             vertShader.Resize(vertShaderCode.Size() / sizeof(u32));
             Memcpy(vertShader.GetData(), vertShaderCode.GetData(), vertShaderCode.Size());
+#endif
         }
         params.cullingMode = AptnCullMode::Back;
-        params.vertexShader = { .code = vertShader, .entryName = "main" };
+        params.vertexShader = { .code = vertShader, .entryName = *entryPoint };
         groundPreraster = Apparition::CreatePrerasterShadersPipelineState(device, params);
 
         {
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("Indirect/skysphere.vert.slang");
+            vertShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
             const MemoryBuffer vertShaderCode = LoadShader("Indirect/skysphere.vert.spv");
             vertShader.Resize(vertShaderCode.Size() / sizeof(u32));
             Memcpy(vertShader.GetData(), vertShaderCode.GetData(), vertShaderCode.Size());
+#endif
         }
         params.cullingMode = AptnCullMode::Front;
-        params.vertexShader = { .code = vertShader, .entryName = "main" };
+        params.vertexShader = { .code = vertShader, .entryName = *entryPoint };
         skyspherePreraster = Apparition::CreatePrerasterShadersPipelineState(device, params);
     }
 
@@ -533,28 +554,47 @@ void InitializeIndirectExample(AptnDevice inDevice)
         };
 
         DynamicArray<u32> fragShader;
+        String entryPoint = "main";
         {
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("Indirect/indirectdraw.frag.slang");
+            fragShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
             const MemoryBuffer fragShaderCode = LoadShader("Indirect/indirectdraw.frag.spv");
             fragShader.Resize(fragShaderCode.Size() / sizeof(u32));
             Memcpy(fragShader.GetData(), fragShaderCode.GetData(), fragShaderCode.Size());
+#endif
         }
-        params.fragmentShader = { .code = fragShader, .entryName = "main" };
+        params.fragmentShader = { .code = fragShader, .entryName = *entryPoint };
         plantsFragShader = Apparition::CreateFragmentShaderPipelineState(device, params);
 
         {
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("Indirect/ground.frag.slang");
+            fragShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
             const MemoryBuffer fragShaderCode = LoadShader("Indirect/ground.frag.spv");
             fragShader.Resize(fragShaderCode.Size() / sizeof(u32));
             Memcpy(fragShader.GetData(), fragShaderCode.GetData(), fragShaderCode.Size());
+#endif
         }
-        params.fragmentShader = { .code = fragShader, .entryName = "main" };
+        params.fragmentShader = { .code = fragShader, .entryName = *entryPoint };
         groundFragShader = Apparition::CreateFragmentShaderPipelineState(device, params);
 
         {
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("Indirect/skysphere.frag.slang");
+            fragShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
             const MemoryBuffer fragShaderCode = LoadShader("Indirect/skysphere.frag.spv");
             fragShader.Resize(fragShaderCode.Size() / sizeof(u32));
             Memcpy(fragShader.GetData(), fragShaderCode.GetData(), fragShaderCode.Size());
+#endif
         }
-        params.fragmentShader = { .code = fragShader, .entryName = "main" };
+        params.fragmentShader = { .code = fragShader, .entryName = *entryPoint };
         params.depthWriteEnabled = false;
         skysphereFragShader = Apparition::CreateFragmentShaderPipelineState(device, params);
     }
@@ -640,6 +680,10 @@ void InitializeIndirectExample(AptnDevice inDevice)
         drawCommandBuffers[0] = Apparition::AllocateCommandBuffer(commandPool, allocParams);
         drawCommandBuffers[1] = Apparition::AllocateCommandBuffer(commandPool, allocParams);
     }
+
+    // Setup view
+    cameraRotationX = -12.f;
+    cameraRotationY = 159.f;
 }
 
 static u32 currentBuffer = 0;

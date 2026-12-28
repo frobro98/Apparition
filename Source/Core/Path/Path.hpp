@@ -3,6 +3,7 @@
 #pragma once
 
 #include "String/String.h"
+#include "String/StringView.hpp"
 #include "CoreAPI.hpp"
 
 // TODO - Path doesn't necessarily need to contain a String. That's wasteful and the OS also
@@ -22,9 +23,9 @@ public:
 
 	bool DoesFileExist() const;
 	bool DoesDirectoryExist() const;
-	String GetFileExtension() const;
-	String GetFileName() const;
-	String GetFileNameWithoutExtension() const;
+	StringView GetFileExtension() const;
+	StringView GetFileName() const;
+	StringView GetFileNameWithoutExtension() const;
 	void Normalize();
 	Path GetNormalized() const;
 	void MakeAbsolute();

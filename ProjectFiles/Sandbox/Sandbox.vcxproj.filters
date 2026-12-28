@@ -152,5 +152,35 @@
     <None Include="..\..\Assets\Shaders\Indirect\skysphere.vert">
       <Filter>Source\Examples\Indirect\Shaders</Filter>
     </None>
+    <None Include="..\..\Assets\Shaders\DescriptorSets\cube.frag.slang">
+      <Filter>Source\Examples\DescriptorSets\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\DescriptorSets\cube.vert.slang">
+      <Filter>Source\Examples\DescriptorSets\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\Indirect\skysphere.frag.slang">
+      <Filter>Source\Examples\Indirect\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\Indirect\skysphere.vert.slang">
+      <Filter>Source\Examples\Indirect\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\Indirect\indirectdraw.vert.slang">
+      <Filter>Source\Examples\Indirect\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\Indirect\indirectdraw.frag.slang">
+      <Filter>Source\Examples\Indirect\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\Indirect\ground.frag.slang">
+      <Filter>Source\Examples\Indirect\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\Indirect\ground.vert.slang">
+      <Filter>Source\Examples\Indirect\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.frag.slang">
+      <Filter>Source\Examples\DescriptorHeap\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.vert.slang">
+      <Filter>Source\Examples\DescriptorHeap\Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>

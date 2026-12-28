@@ -180,9 +180,13 @@ void InitializeDescriptorSetsExample(AptnDevice inDevice)
 
     AptnPrerasterShadersPipelineState prerasterShaders;
     {
+        /*
         const MemoryBuffer vertShaderCode = LoadShader("DescriptorSets/cube.vert.spv");
         DynamicArray<u32> vertShader(vertShaderCode.Size() / sizeof(u32));
         Memcpy(vertShader.GetData(), vertShaderCode.GetData(), vertShaderCode.Size());
+        //*/
+        CompiledShader compiledShader = LoadAndCompileSlangShader("DescriptorSets/cube.vert.slang");
+        DynamicArray<u32> vertShader = compiledShader.spirvCode;
         AptnPreRasterShadersPipelineStateCreationParams params
         {
             .pipelineDesc = pipelineDesc,
@@ -193,7 +197,7 @@ void InitializeDescriptorSetsExample(AptnDevice inDevice)
             .vertexShader =
             {
                 .code = vertShader,
-                .entryName = "main"
+                .entryName = *compiledShader.entryPoint
             }
         };
 
@@ -202,16 +206,20 @@ void InitializeDescriptorSetsExample(AptnDevice inDevice)
 
     AptnFragmentShaderPipelineState fragmentShader;
     {
+        /*
         MemoryBuffer fragShaderCode = LoadShader("DescriptorSets/cube.frag.spv");
         DynamicArray<u32> fragShader(fragShaderCode.Size() / sizeof(u32));
         Memcpy(fragShader.GetData(), fragShaderCode.GetData(), fragShaderCode.Size());
+        //*/
+        CompiledShader compiledShader = LoadAndCompileSlangShader("DescriptorSets/cube.frag.slang");
+        DynamicArray<u32> fragShader = compiledShader.spirvCode;
         const AptnFragmentShaderPipelineStateCreationParams params
         {
             .pipelineDesc = pipelineDesc,
             .fragmentShader =
             {
                 .code = fragShader,
-                .entryName = "main"
+                .entryName = *compiledShader.entryPoint
             },
             .depthTestEnabled = true,
             .depthWriteEnabled = true,

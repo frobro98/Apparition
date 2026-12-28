@@ -113,7 +113,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp23</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)Source\Sandbox;$(SolutionDir)Source\Core;$(SolutionDir)Source\Apparition;$(SolutionDir)ThirdParty\include;$(SolutionDir)ThirdParty\include\ktx\include;$(SolutionDir)ThirdParty\include\ktx\other_include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Source\Sandbox;$(SolutionDir)Source\Core;$(SolutionDir)Source\Apparition;$(SolutionDir)Source\ShaderCompiler;$(SolutionDir)ThirdParty\include;$(SolutionDir)ThirdParty\include\ktx\include;$(SolutionDir)ThirdParty\include\ktx\other_include</AdditionalIncludeDirectories>
       <TreatWarningAsError>false</TreatWarningAsError>
       <DisableSpecificWarnings>4201;4251;4307</DisableSpecificWarnings>
       <AdditionalOptions>-Wno-sometimes-uninitialized -Wno-reorder-init-list</AdditionalOptions>
@@ -122,7 +122,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)Binaries\$(Platform)\$(Configuration)\;C:\VulkanSDK\1.4.350.0\Lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>Core.lib;Apparition.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Core.lib;Apparition.lib;ShaderCompiler.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -134,7 +134,7 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp23</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)Source\Sandbox;$(SolutionDir)Source\Core;$(SolutionDir)Source\Apparition;$(SolutionDir)ThirdParty\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Source\Sandbox;$(SolutionDir)Source\Core;$(SolutionDir)Source\Apparition;$(SolutionDir)Source\ShaderCompiler;$(SolutionDir)ThirdParty\include;</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
       <DisableSpecificWarnings>4201;4251;4307</DisableSpecificWarnings>
       <AdditionalOptions>-Wno-sometimes-uninitialized -Wno-reorder-init-list</AdditionalOptions>
@@ -145,7 +145,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)Binaries\$(Platform)\$(Configuration)\;C:\VulkanSDK\1.4.350.0\Lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>Core.lib;Apparition.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Core.lib;Apparition.lib;ShaderCompiler.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -179,15 +179,25 @@
     <None Include="..\..\Assets\Shaders\Base\base.frag" />
     <None Include="..\..\Assets\Shaders\Base\base.vert" />
     <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.frag" />
+    <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.frag.slang" />
     <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.vert" />
+    <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.vert.slang" />
     <None Include="..\..\Assets\Shaders\DescriptorSets\cube.frag" />
+    <None Include="..\..\Assets\Shaders\DescriptorSets\cube.frag.slang" />
     <None Include="..\..\Assets\Shaders\DescriptorSets\cube.vert" />
+    <None Include="..\..\Assets\Shaders\DescriptorSets\cube.vert.slang" />
     <None Include="..\..\Assets\Shaders\Indirect\ground.frag" />
+    <None Include="..\..\Assets\Shaders\Indirect\ground.frag.slang" />
     <None Include="..\..\Assets\Shaders\Indirect\ground.vert" />
+    <None Include="..\..\Assets\Shaders\Indirect\ground.vert.slang" />
     <None Include="..\..\Assets\Shaders\Indirect\indirectdraw.frag" />
+    <None Include="..\..\Assets\Shaders\Indirect\indirectdraw.frag.slang" />
     <None Include="..\..\Assets\Shaders\Indirect\indirectdraw.vert" />
+    <None Include="..\..\Assets\Shaders\Indirect\indirectdraw.vert.slang" />
     <None Include="..\..\Assets\Shaders\Indirect\skysphere.frag" />
+    <None Include="..\..\Assets\Shaders\Indirect\skysphere.frag.slang" />
     <None Include="..\..\Assets\Shaders\Indirect\skysphere.vert" />
+    <None Include="..\..\Assets\Shaders\Indirect\skysphere.vert.slang" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

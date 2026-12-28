@@ -6,10 +6,16 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\Source\ShaderCompiler\ShaderAPI.hpp">
+    <ClInclude Include="..\..\Source\ShaderCompiler\ShaderCompilerAPI.hpp">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Source\ShaderCompiler\SlangCompiler.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\ShaderCompiler\CompilerOptions.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\ShaderCompiler\CompiledShader.h">
       <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>

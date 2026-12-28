@@ -80,7 +80,6 @@ constexpr StringView::StringView(const tchar* str, u32 len)
 	stringLen(len)
 {
 	Assert(string != nullptr);
-	Assert(Strlen(str) >= len);
 }
 
 constexpr StringView StringView::SubStr(u32 startIndex) const

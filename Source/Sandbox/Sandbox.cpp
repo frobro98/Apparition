@@ -17,29 +17,13 @@ WALL_WRN_PUSH
 WALL_WRN_POP
 
 #include "BasicTypes/Intrinsics.hpp"
-#include "Containers/DynamicArray.hpp"
-#include "Containers/MemoryBuffer.hpp"
-#include "Containers/StaticArray.hpp"
-#include "File/DirectoryLocations.hpp"
-#include "File/FileSystem.hpp"
 #include "Logging/LogCore.hpp"
 #include "Logging/LogFunctions.hpp"
-#include "Math/Vector2.hpp"
-#include "Math/Vector3.hpp"
-#include "Memory/MemoryCore.hpp"
-#include "Path/Path.hpp"
 #include "String/CStringUtilities.hpp"
-#include "Utilities/Array.hpp"
 
 // Apparition
 #include "Apparition/ApparitionCore.h"
-#include "Apparition/Backbuffer.h"
-#include "Apparition/Buffer.h"
-#include "Apparition/CommandBuffer.h"
-#include "Apparition/CommandBufferCommands.h"
 #include "Apparition/Device.h"
-#include "Apparition/Pipeline.h"
-#include "Apparition/Queue.h"
 
 // Sandbox
 #include "Window/Window.h"
@@ -184,6 +168,16 @@ static VkBool32 VulkanDebugMessengerCallback(
 //////////////////////////////////////////////////////
 //////////////////////////////////////////////////////
 
+enum class ExampleType
+{
+	Base,
+	DescriptorSet,
+	Indirect,
+	DescriptorHeap
+};
+
+static constexpr ExampleType exampleToRun = ExampleType::DescriptorHeap;
+
 extern bool windowOpen;
 Window* window = nullptr;
 
@@ -237,25 +231,65 @@ int WINAPI WinMain(HINSTANCE hInstance,
 		deviceHandle = Apparition::CreateDevice(createParams);
 	}
 
-	//InitializeBaseExample(deviceHandle);
-	//InitializeDescriptorSetsExample(deviceHandle);
-	InitializeDescriptorHeapsExample(deviceHandle);
-	//InitializeIndirectExample(deviceHandle);
+	if (exampleToRun == ExampleType::Base)
+	{
+		InitializeBaseExample(deviceHandle);
+	}
+	else if (exampleToRun == ExampleType::DescriptorSet)
+	{
+		InitializeDescriptorSetsExample(deviceHandle);
+	}
+	else if (exampleToRun == ExampleType::DescriptorHeap)
+	{
+		InitializeDescriptorHeapsExample(deviceHandle);
+	}
+	else if (exampleToRun == ExampleType::Indirect)
+	{
+		InitializeIndirectExample(deviceHandle);
+	}
+	else
+	{
+		Assert(false);
+	}
 
 	while (windowOpen)
 	{
 		ProcessWindowInput();
 
-		//TickBaseExample();
-		//TickDescriptorSetsExample();
-		TickDescriptorHeapsExample();
-		//TickIndirectExample();
+        if (exampleToRun == ExampleType::Base)
+        {
+            TickBaseExample();
+        }
+        else if (exampleToRun == ExampleType::DescriptorSet)
+        {
+            TickDescriptorSetsExample();
+        }
+        else if (exampleToRun == ExampleType::DescriptorHeap)
+        {
+            TickDescriptorHeapsExample();
+        }
+        else if (exampleToRun == ExampleType::Indirect)
+        {
+            TickIndirectExample();
+        }
 	}
 
-	//DestroyBaseExample();
-	//DestroyDescriptorSetsExample();
-	DestroyDescriptorHeapsExample();
-	//DestroyIndirectExample();
+    if (exampleToRun == ExampleType::Base)
+    {
+        DestroyBaseExample();
+    }
+    else if (exampleToRun == ExampleType::DescriptorSet)
+    {
+        DestroyDescriptorSetsExample();
+    }
+    else if (exampleToRun == ExampleType::DescriptorHeap)
+    {
+        DestroyDescriptorHeapsExample();
+    }
+    else if (exampleToRun == ExampleType::Indirect)
+    {
+        DestroyIndirectExample();
+    }
 
 	//Apparition::TeardownBackbuffer(deviceHandle);
 	Apparition::DestroyDevice(deviceHandle);

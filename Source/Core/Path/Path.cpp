@@ -43,19 +43,18 @@ bool Path::DoesDirectoryExist() const
 		!!(attrib & FILE_ATTRIBUTE_DIRECTORY);
 }
 
-String Path::GetFileExtension() const
+StringView Path::GetFileExtension() const
 {
-	// TODO - Implement my version of string_view so that I can get at the extension without allocating
 	i32 index = path.FindLast(".");
 	if (index != -1)
 	{
-		return String((*path) + index + 1, path.Length()+1 - index);
+		return StringView((*path) + index + 1, path.Length() - index - 1);
 	}
 
-	return String("");
+	return StringView("");
 }
 
-String Path::GetFileName() const
+StringView Path::GetFileName() const
 {
 	const tchar* endStr = *path + (path.Length());
 	const tchar* curStr = endStr;
@@ -64,10 +63,10 @@ String Path::GetFileName() const
 		--curStr;
 	}
 	u32 filenameSize = static_cast<u32>(endStr - curStr);
-	return String(curStr, filenameSize);
+	return StringView(curStr, filenameSize);
 }
 
-String Path::GetFileNameWithoutExtension() const
+StringView Path::GetFileNameWithoutExtension() const
 {
 	const tchar* endStr = *path + path.FindLast(".");
 	const tchar* curStr = endStr;
@@ -76,7 +75,7 @@ String Path::GetFileNameWithoutExtension() const
 		--curStr;
 	}
 	u32 filenameSize = static_cast<u32>(endStr - curStr);
-	return String(curStr, filenameSize);
+	return StringView(curStr, filenameSize);
 }
 
 void Path::Normalize()

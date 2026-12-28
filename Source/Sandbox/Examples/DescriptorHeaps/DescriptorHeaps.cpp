@@ -12,6 +12,8 @@
 #include "glTFModel/VulkanglTFModel.h"
 #include "glTFModel/VulkanTexture.h"
 
+#define USE_SLANG_SHADERS 1
+
 extern f32 cameraRotationX;
 extern f32 cameraRotationY;
 
@@ -183,9 +185,20 @@ void InitializeDescriptorHeapsExample(AptnDevice inDevice)
 
 	AptnPrerasterShadersPipelineState prerasterShaders{};
 	{
-		const MemoryBuffer vertShaderCode = LoadShader("DescriptorHeaps/cube.vert.spv");
-		DynamicArray<u32> vertShader(vertShaderCode.Size() / sizeof(u32));
-		Memcpy(vertShader.GetData(), vertShaderCode.GetData(), vertShaderCode.Size());
+        DynamicArray<u32> vertShader;
+        String entryPoint = "main";
+		{
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("DescriptorHeaps/cube.vert.slang");
+            vertShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
+            const MemoryBuffer vertShaderCode = LoadShader("DescriptorHeaps/cube.vert.spv");
+            vertShader.Resize(vertShaderCode.Size() / sizeof(u32));
+            Memcpy(vertShader.GetData(), vertShaderCode.GetData(), vertShaderCode.Size());
+#endif
+		}
+		
 		AptnPreRasterShadersPipelineStateCreationParams params
 		{
 			.pipelineDesc = { .useDescriptorHeaps = true },
@@ -196,7 +209,7 @@ void InitializeDescriptorHeapsExample(AptnDevice inDevice)
 			.vertexShader =
 			{
 				.code = vertShader,
-				.entryName = "main"
+				.entryName = *entryPoint
 			}
 		};
 
@@ -205,16 +218,26 @@ void InitializeDescriptorHeapsExample(AptnDevice inDevice)
 
 	AptnFragmentShaderPipelineState fragmentShader{};
 	{
-		MemoryBuffer fragShaderCode = LoadShader("DescriptorHeaps/cube.frag.spv");
-		DynamicArray<u32> fragShader(fragShaderCode.Size() / sizeof(u32));
-		Memcpy(fragShader.GetData(), fragShaderCode.GetData(), fragShaderCode.Size());
+		DynamicArray<u32> fragShader;
+        String entryPoint = "main";
+        {
+#if USE_SLANG_SHADERS
+            CompiledShader compiledShader = LoadAndCompileSlangShader("DescriptorHeaps/cube.frag.slang");
+			fragShader = compiledShader.spirvCode;
+            entryPoint = compiledShader.entryPoint;
+#else
+            const MemoryBuffer fragShaderCode = LoadShader("DescriptorHeaps/cube.frag.spv");
+			fragShader.Resize(fragShaderCode.Size() / sizeof(u32));
+            Memcpy(fragShader.GetData(), fragShaderCode.GetData(), fragShaderCode.Size());
+#endif
+        }
 		const AptnFragmentShaderPipelineStateCreationParams params
 		{
 			.pipelineDesc = { .useDescriptorHeaps = true },
 			.fragmentShader =
 			{
 				.code = fragShader,
-				.entryName = "main"
+				.entryName = *entryPoint
 			},
 			.depthTestEnabled = true,
 			.depthWriteEnabled = true,
@@ -387,10 +410,10 @@ void TickDescriptorHeapsExample(/*Apparition::Device device*/)
 	Apparition::BindGraphicsPipeline(commandBuffer, pipeline);
 
 	AptnViewportDesc viewportDesc = {
-	.x = 0.f,
-	.y = 0.f,
-	.width = static_cast<float>(backbufferWidth),
-	.height = static_cast<float>(backbufferHeight)
+        .x = 0.f,
+        .y = 0.f,
+        .width = static_cast<float>(backbufferWidth),
+        .height = static_cast<float>(backbufferHeight)
 	};
 	AptnScissorDesc scissorDesc = {
 		.offsetX = 0,
