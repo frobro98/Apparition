@@ -185,7 +185,7 @@ APPARITION_API void BindIndexBuffer(AptnCommandBuffer commandBuffer, const AptnB
 
 APPARITION_API void SetViewportAndScissor(AptnCommandBuffer commandBuffer, const AptnViewportDesc& viewDesc, const AptnScissorDesc& scissorDesc);
 
-APPARITION_API void BindGraphicsPipeline(AptnCommandBuffer commandBuffer, AptnPipeline pipeline);
+APPARITION_API void BindGraphicsPipeline(AptnCommandBuffer commandBuffer, AptnGraphicsPipeline pipeline);
 
 APPARITION_API void BindDescriptorSets(AptnCommandBuffer commandBuffer, const AptnBindDescriptorSetsDesc& bindDescriptorSetsDesc);
 
@@ -229,4 +229,8 @@ APPARITION_API void BlitImage(AptnCommandBuffer commandBuffer, const AptnBlitIma
 
 // NOTE: current does not support multiple image transitions at one time, BUT will need to support this at some point
 APPARITION_API void ImageMemoryBarrier(AptnCommandBuffer commandBuffer, const AptnImageMemoryBarrierDesc& barrierDesc);
+
+//APPARITION_API void BeginDebugLabel(AptnCommandbuffer commandBuffer, StringView label);
+//APPARITION_API void InsertDebugLabel(AptnCommandbuffer commandBuffer, StringView label);
+//APPARITION_API void EndDebugLabel(AptnCommandbuffer commandBuffer);
 }

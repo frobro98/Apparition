@@ -46,4 +46,8 @@ namespace Apparition
 {
 NODISCARD APPARITION_API AptnDevice CreateDevice(const AptnDeviceCreationParams& params);
 APPARITION_API void DestroyDevice(AptnDevice deviceHandle);
+
+// Need to figure out how best to handle this behavior. Template could work, but at some point, the handle will need to be translated to 
+// VkObjectType enum
+//APPARITION_API void NameAptnObject(AptnDevice device, T aptnObject);
 }

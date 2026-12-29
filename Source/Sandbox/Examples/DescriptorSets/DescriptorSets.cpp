@@ -34,7 +34,7 @@ vkglTF::Model model;
 
 AptnDevice device;
 AptnQueue graphicsQueue;
-AptnPipeline pipeline;
+AptnGraphicsPipeline pipeline;
 AptnDescriptorSetLayout descriptorSetLayout;
 AptnDescriptorPool descriptorPool;
 AptnCommandPool commandPool;
@@ -257,7 +257,7 @@ void InitializeDescriptorSetsExample(AptnDevice inDevice)
         fragmentOutput = Apparition::CreateFragmentOutputPipelineState(device, params);
 
         {
-            AptnPipelineCreationParams params
+            AptnGraphicsPipelineCreationParams params
             {
                 .pipelineDesc = pipelineDesc,
                 .vertexInput = vertexInput,
@@ -266,7 +266,7 @@ void InitializeDescriptorSetsExample(AptnDevice inDevice)
                 .fragmentOutput = fragmentOutput
             };
 
-            pipeline = Apparition::CreatePipeline(device, params);
+            pipeline = Apparition::CreateGraphicsPipeline(device, params);
         }
     }
 
@@ -473,7 +473,7 @@ void DestroyDescriptorSetsExample(/*Apparition::Device device*/)
     Apparition::FreeCommandBuffer(drawCommandBuffers[1]);
     Apparition::DestroyCommandPool(commandPool);
     
-    Apparition::DestroyPipeline(pipeline);
+    Apparition::DestroyGraphicsPipeline(pipeline);
 
     model.releaseResources();
 

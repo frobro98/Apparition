@@ -41,6 +41,12 @@
     <Filter Include="Source\Examples\Indirect\Shaders">
       <UniqueIdentifier>{6b1d6677-19b9-4c1a-9bb5-6e1cec8c3259}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Examples\ComputeShader">
+      <UniqueIdentifier>{883a8ae7-92fb-4778-b0ad-3951d065b223}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Examples\ComputeShader\Shaders">
+      <UniqueIdentifier>{3f1f0c3f-966d-40a3-a170-63dc5ac31398}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\Source\Sandbox\glTFModel\VulkanglTFModel.cpp">
@@ -88,6 +94,9 @@
     <ClCompile Include="..\..\Source\Sandbox\Examples\Indirect\Indirect.cpp">
       <Filter>Source\Examples\Indirect</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Source\Sandbox\Examples\ComputeShader\ComputeShader.cpp">
+      <Filter>Source\Examples\ComputeShader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\Source\Sandbox\glTFModel\VulkanglTFModel.h">
@@ -113,6 +122,9 @@
     </ClInclude>
     <ClInclude Include="..\..\Source\Sandbox\Examples\Indirect\Indirect.h">
       <Filter>Source\Examples\Indirect</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Source\Sandbox\Examples\ComputeShader\ComputeShader.h">
+      <Filter>Source\Examples\ComputeShader</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -181,6 +193,21 @@
     </None>
     <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.vert.slang">
       <Filter>Source\Examples\DescriptorHeap\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\ComputeShader\texture.vert">
+      <Filter>Source\Examples\ComputeShader\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\ComputeShader\edgedetect.comp">
+      <Filter>Source\Examples\ComputeShader\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\ComputeShader\emboss.comp">
+      <Filter>Source\Examples\ComputeShader\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\ComputeShader\sharpen.comp">
+      <Filter>Source\Examples\ComputeShader\Shaders</Filter>
+    </None>
+    <None Include="..\..\Assets\Shaders\ComputeShader\texture.frag">
+      <Filter>Source\Examples\ComputeShader\Shaders</Filter>
     </None>
   </ItemGroup>
 </Project>

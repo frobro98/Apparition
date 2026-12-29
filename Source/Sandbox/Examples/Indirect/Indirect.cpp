@@ -58,9 +58,9 @@ StaticArray<UniformBuffer, maxConcurrentFrames> uniformBuffers;
 
 struct
 {
-    AptnPipeline plants;
-    AptnPipeline ground;
-    AptnPipeline skysphere;
+    AptnGraphicsPipeline plants;
+    AptnGraphicsPipeline ground;
+    AptnGraphicsPipeline skysphere;
 } pipelines;
 
 AptnDescriptorPool descriptorPool;
@@ -707,7 +707,7 @@ void InitializeIndirectExample(AptnDevice inDevice)
 
     {
 
-        AptnPipelineCreationParams pipelineParams
+        AptnGraphicsPipelineCreationParams pipelineParams
         {
             .pipelineDesc = pipelineDesc,
             .vertexInput = indirectVertexInput,
@@ -715,16 +715,16 @@ void InitializeIndirectExample(AptnDevice inDevice)
             .fragmentShader = plantsFragShader,
             .fragmentOutput = fragOutputState
         };
-        pipelines.plants = Apparition::CreatePipeline(device, pipelineParams);
+        pipelines.plants = Apparition::CreateGraphicsPipeline(device, pipelineParams);
 
         pipelineParams.vertexInput = noninstancedVertexInput;
         pipelineParams.prerasterShaders = groundPreraster;
         pipelineParams.fragmentShader = groundFragShader;
-        pipelines.ground = Apparition::CreatePipeline(device, pipelineParams);
+        pipelines.ground = Apparition::CreateGraphicsPipeline(device, pipelineParams);
 
         pipelineParams.prerasterShaders = skyspherePreraster;
         pipelineParams.fragmentShader = skysphereFragShader;
-        pipelines.skysphere = Apparition::CreatePipeline(device, pipelineParams);
+        pipelines.skysphere = Apparition::CreateGraphicsPipeline(device, pipelineParams);
     }
 
     // Depth
@@ -945,12 +945,17 @@ void DestroyIndirectExample()
     Apparition::FreeCommandBuffer(drawCommandBuffers[1]);
     Apparition::DestroyCommandPool(commandPool);
 
-    Apparition::DestroyPipeline(pipelines.ground);
-    Apparition::DestroyPipeline(pipelines.plants);
-    Apparition::DestroyPipeline(pipelines.skysphere);
+    Apparition::DestroyGraphicsPipeline(pipelines.ground);
+    Apparition::DestroyGraphicsPipeline(pipelines.plants);
+    Apparition::DestroyGraphicsPipeline(pipelines.skysphere);
 
+#if USE_DESCRIPTOR_SETS
     Apparition::DestroyDescriptorPool(descriptorPool);
     Apparition::DestroyDescriptorSetLayout(descriptorSetLayout);
+#else
+    Apparition::DestroyResourceHeap(resourceHeap);
+    Apparition::DestroySamplerHeap(samplerHeap);
+#endif
 
     textures.plants.destroy();
     textures.ground.destroy();

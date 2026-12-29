@@ -20,4 +20,8 @@ APPARITION_API void SubmitCommandBuffer(AptnQueue queue, AptnCommandBuffer comma
 APPARITION_API void WaitForIdle(AptnQueue queue);
 
 APPARITION_API u32 GetQueueIndex(AptnQueue queue);
+
+//APPARITION_API void BeginQueueDebugLabel(AptnQueue queue, StringView label);
+//APPARITION_API void InsertQueueDebugLabel(AptnQueue queue, StringView label);
+//APPARITION_API void EndQueueDebugLabel(AptnQueue queue);
 }

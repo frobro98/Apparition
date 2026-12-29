@@ -24,7 +24,8 @@ HANDLE_TYPE(AptnVertexInputPipelineState);
 HANDLE_TYPE(AptnPrerasterShadersPipelineState);
 HANDLE_TYPE(AptnFragmentShaderPipelineState);
 HANDLE_TYPE(AptnFragmentOutputPipelineState);
-HANDLE_TYPE(AptnPipeline);
+HANDLE_TYPE(AptnGraphicsPipeline);
+HANDLE_TYPE(AptnComputePipeline);
 
 struct AptnVertexAttributeDescription
 {
@@ -116,8 +117,7 @@ struct AptnFragmentOutputPipelineStateCreationParams
     AptnImageFormat stencilAttachmentFormat = AptnImageFormat::Invalid;
 };
 
-
-struct AptnPipelineCreationParams
+struct AptnGraphicsPipelineCreationParams
 {
     AptnPipelineDescription pipelineDesc;
 
@@ -125,6 +125,12 @@ struct AptnPipelineCreationParams
     AptnPrerasterShadersPipelineState prerasterShaders;
     AptnFragmentShaderPipelineState fragmentShader;
     AptnFragmentOutputPipelineState fragmentOutput;
+};
+
+struct AptnComputePipelineCreationParams
+{
+    AptnPipelineDescription pipelineDesc;
+    AptnShaderData computeShader;
 };
 
 namespace Apparition
@@ -138,7 +144,9 @@ APPARITION_API void DestroyFragmentShaderPipelineState(AptnFragmentShaderPipelin
 NODISCARD APPARITION_API AptnFragmentOutputPipelineState CreateFragmentOutputPipelineState(AptnDevice device, const AptnFragmentOutputPipelineStateCreationParams& params);
 APPARITION_API void DestroyFragmentOutputPipelineState(AptnFragmentOutputPipelineState state);
 
-NODISCARD APPARITION_API AptnPipeline CreatePipeline(AptnDevice device, const AptnPipelineCreationParams& params);
-APPARITION_API void DestroyPipeline(AptnPipeline pipeline);
+NODISCARD APPARITION_API AptnGraphicsPipeline CreateGraphicsPipeline(AptnDevice device, const AptnGraphicsPipelineCreationParams& params);
+APPARITION_API void DestroyGraphicsPipeline(AptnGraphicsPipeline pipeline);
 
+NODISCARD APPARITION_API AptnComputePipeline CreateComputePipeline(AptnDevice device, const AptnComputePipelineCreationParams& params);
+APPARITION_API void DestroyComputePipeline(AptnComputePipeline pipeline);
 }

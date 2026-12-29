@@ -62,18 +62,32 @@ void DestroyFragmentOutputPipelineState(AptnFragmentOutputPipelineState state)
     deviceManager.DestroyFragmentOutputPipelineState(state);
 }
 
-AptnPipeline CreatePipeline(AptnDevice device, const AptnPipelineCreationParams& params)
+AptnGraphicsPipeline CreateGraphicsPipeline(AptnDevice device, const AptnGraphicsPipelineCreationParams& params)
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    return deviceManager.CreatePipeline(device, params);
+    return deviceManager.CreateGraphicsPipeline(device, params);
 }
 
-void DestroyPipeline(AptnPipeline pipeline)
+void DestroyGraphicsPipeline(AptnGraphicsPipeline pipeline)
 {
     Assert(apparition.deviceManager);
     DeviceManager& deviceManager = *apparition.deviceManager;
-    deviceManager.DestroyPipeline(pipeline);
+    deviceManager.DestroyGraphicsPipeline(pipeline);
+}
+
+NODISCARD APPARITION_API AptnComputePipeline CreateComputePipeline(AptnDevice device, const AptnComputePipelineCreationParams& params)
+{
+    Assert(apparition.deviceManager);
+    DeviceManager& deviceManager = *apparition.deviceManager;
+    return deviceManager.CreateComputePipeline(device, params);
+}
+
+APPARITION_API void DestroyComputePipeline(AptnComputePipeline pipeline)
+{
+    Assert(apparition.deviceManager);
+    DeviceManager& deviceManager = *apparition.deviceManager;
+    deviceManager.DestroyComputePipeline(pipeline);
 }
 
 }

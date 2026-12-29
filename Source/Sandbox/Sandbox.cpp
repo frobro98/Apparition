@@ -173,7 +173,8 @@ enum class ExampleType
 	Base,
 	DescriptorSet,
 	Indirect,
-	DescriptorHeap
+	DescriptorHeap,
+	ComputeShader
 };
 
 static constexpr ExampleType exampleToRun = ExampleType::Indirect;

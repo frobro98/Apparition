@@ -44,7 +44,7 @@ vkglTF::Model model;
 
 AptnDevice device;
 AptnQueue graphicsQueue;
-AptnPipeline pipeline;
+AptnGraphicsPipeline pipeline;
 AptnCommandPool commandPool;
 
 AptnResourceHeap resourceHeap;
@@ -282,7 +282,7 @@ void InitializeDescriptorHeapsExample(AptnDevice inDevice)
 	}
 
 	{
-		AptnPipelineCreationParams params
+		AptnGraphicsPipelineCreationParams params
 		{
 			.pipelineDesc = { .useDescriptorHeaps = true },
 			.vertexInput = vertexInput,
@@ -291,7 +291,7 @@ void InitializeDescriptorHeapsExample(AptnDevice inDevice)
 			.fragmentOutput = fragmentOutput
 		};
 
-		pipeline = Apparition::CreatePipeline(device, params);
+		pipeline = Apparition::CreateGraphicsPipeline(device, params);
 	}
 
 	// Depth
@@ -478,7 +478,7 @@ void DestroyDescriptorHeapsExample(/*Apparition::Device device*/)
 
 	model.releaseResources();
 
-	Apparition::DestroyPipeline(pipeline);
+	Apparition::DestroyGraphicsPipeline(pipeline);
 
 	Apparition::FreeCommandBuffer(drawCommandBuffers[0]);
 	Apparition::FreeCommandBuffer(drawCommandBuffers[1]);

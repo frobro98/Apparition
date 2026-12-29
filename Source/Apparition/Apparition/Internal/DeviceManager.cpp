@@ -591,7 +591,7 @@ void DeviceManager::InitializeDeviceHandlePools(DeviceInternal& deviceInternal)
 		deviceInternal.bufferResources.Resize(initialPoolSize);
 	}
 
-	// Pipeline State Internals
+	// Graphics Pipeline State Internals
 	{
 		HandlePool& vertexInputResourceHandlePool = deviceInternal.vertexInputResourcesHandlePool;
 		Assert(vertexInputResourceHandlePool.freeHandleIndices.IsEmpty());
@@ -625,11 +625,20 @@ void DeviceManager::InitializeDeviceHandlePools(DeviceInternal& deviceInternal)
 	}
 
 	{
-		HandlePool& pipelineResourceHandlePool = deviceInternal.pipelineResourcesHandlePool;
-		Assert(pipelineResourceHandlePool.freeHandleIndices.IsEmpty());
-		deviceInternal.pipelineResourcesHandlePool = CreateHandlePool(initialPoolSize);
+		HandlePool& graphicsPipelineResourceHandlePool = deviceInternal.graphicsPipelineResourcesHandlePool;
+		Assert(graphicsPipelineResourceHandlePool.freeHandleIndices.IsEmpty());
+		deviceInternal.graphicsPipelineResourcesHandlePool = CreateHandlePool(initialPoolSize);
 
-		deviceInternal.pipelineResources.Resize(initialPoolSize);
+		deviceInternal.graphicsPipelineResources.Resize(initialPoolSize);
+	}
+
+	// Compute Pipeline Internals
+	{
+        HandlePool& computePipelineResourceHandlePool = deviceInternal.computePipelineResourcesHandlePool;
+        Assert(computePipelineResourceHandlePool.freeHandleIndices.IsEmpty());
+        deviceInternal.computePipelineResourcesHandlePool = CreateHandlePool(initialPoolSize);
+
+        deviceInternal.computePipelineResources.Resize(initialPoolSize);
 	}
 
 	// Image Resource Internals

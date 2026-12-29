@@ -150,6 +150,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\Source\Sandbox\Examples\Base\Base.cpp" />
+    <ClCompile Include="..\..\Source\Sandbox\Examples\ComputeShader\ComputeShader.cpp" />
     <ClCompile Include="..\..\Source\Sandbox\Examples\DescriptorHeaps\DescriptorHeaps.cpp" />
     <ClCompile Include="..\..\Source\Sandbox\Examples\DescriptorSets\DescriptorSets.cpp" />
     <ClCompile Include="..\..\Source\Sandbox\Examples\Indirect\Indirect.cpp" />
@@ -167,6 +168,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\Source\Sandbox\Examples\Base\Base.h" />
+    <ClInclude Include="..\..\Source\Sandbox\Examples\ComputeShader\ComputeShader.h" />
     <ClInclude Include="..\..\Source\Sandbox\Examples\DescriptorHeaps\DescriptorHeaps.h" />
     <ClInclude Include="..\..\Source\Sandbox\Examples\DescriptorSets\DescriptorSets.h" />
     <ClInclude Include="..\..\Source\Sandbox\Examples\ExampleCore.h" />
@@ -178,6 +180,11 @@
   <ItemGroup>
     <None Include="..\..\Assets\Shaders\Base\base.frag" />
     <None Include="..\..\Assets\Shaders\Base\base.vert" />
+    <None Include="..\..\Assets\Shaders\ComputeShader\edgedetect.comp" />
+    <None Include="..\..\Assets\Shaders\ComputeShader\emboss.comp" />
+    <None Include="..\..\Assets\Shaders\ComputeShader\sharpen.comp" />
+    <None Include="..\..\Assets\Shaders\ComputeShader\texture.frag" />
+    <None Include="..\..\Assets\Shaders\ComputeShader\texture.vert" />
     <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.frag" />
     <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.frag.slang" />
     <None Include="..\..\Assets\Shaders\DescriptorHeaps\cube.vert" />

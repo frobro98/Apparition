@@ -16,7 +16,8 @@ REGISTER_HANDLE_TYPE(VertexInputPipelineState, vertexInputResources);
 REGISTER_HANDLE_TYPE(PrerasterShadersPipelineState, prerasterShadersResources);
 REGISTER_HANDLE_TYPE(FragmentShaderPipelineState, fragmentShaderResources);
 REGISTER_HANDLE_TYPE(FragmentOutputPipelineState, fragmentOutputResources);
-REGISTER_HANDLE_TYPE(Pipeline, pipelineResources);
+REGISTER_HANDLE_TYPE(GraphicsPipeline, graphicsPipelineResources);
+REGISTER_HANDLE_TYPE(ComputePipeline, computePipelineResources);
 // DescriptorHeap
 REGISTER_HANDLE_TYPE(SamplerHeap, samplerHeaps);
 REGISTER_HANDLE_TYPE(ResourceHeap, resourceHeaps);

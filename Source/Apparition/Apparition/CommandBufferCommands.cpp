@@ -199,12 +199,12 @@ void SetViewportAndScissor(AptnCommandBuffer commandBuffer, const AptnViewportDe
 	vkCmdSetScissor(cbInternal.vkHandle, 0, 1, &scissor);
 }
 
-void BindGraphicsPipeline(AptnCommandBuffer commandBuffer, AptnPipeline pipeline)
+void BindGraphicsPipeline(AptnCommandBuffer commandBuffer, AptnGraphicsPipeline pipeline)
 {
 	const CommandBufferInternal& cbInternal = GetCommandBufferInternal(commandBuffer);
 	Assert(cbInternal.hasBegun);
 
-	VkPipeline vkPipeline = GetPipelineInternal(pipeline).vkHandle;
+	VkPipeline vkPipeline = GetGraphicsPipelineInternal(pipeline).vkHandle;
 	vkCmdBindPipeline(cbInternal.vkHandle, VK_PIPELINE_BIND_POINT_GRAPHICS, vkPipeline);
 }
 

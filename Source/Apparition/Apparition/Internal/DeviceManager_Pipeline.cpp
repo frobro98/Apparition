@@ -536,7 +536,7 @@ void DeviceManager::DestroyFragmentOutputPipelineState(AptnFragmentOutputPipelin
     // TODO - Destroy FO state
 }
 
-AptnPipeline DeviceManager::CreatePipeline(AptnDevice device, const AptnPipelineCreationParams& params)
+AptnGraphicsPipeline DeviceManager::CreateGraphicsPipeline(AptnDevice device, const AptnGraphicsPipelineCreationParams& params)
 {
     // Find VkPipeline handles for API handles
     DeviceInternal& deviceInternal = DeviceInternalFrom(device);
@@ -620,21 +620,21 @@ AptnPipeline DeviceManager::CreatePipeline(AptnDevice device, const AptnPipeline
             vkDestroyPipelineLayout(deviceInternal.handle, pipelineLayout, nullptr);
         }
 
-        const PipelineInternal pipelineInternal
+        const GraphicsPipelineInternal pipelineInternal
         {
             .vkHandle = pipeline
         };
-        const u32 handleIndex = PopFreeHandleIndex(deviceInternal.pipelineResourcesHandlePool);
+        const u32 handleIndex = PopFreeHandleIndex(deviceInternal.graphicsPipelineResourcesHandlePool);
         if (handleIndex != InvalidHandleIndex)
         {
-            GetPipelineInternalFromIndex(deviceInternal, handleIndex) = pipelineInternal;
+            GetGraphicsPipelineInternalFromIndex(deviceInternal, handleIndex) = pipelineInternal;
 
-            const u32 indexGeneration = GetHandleGeneration(deviceInternal.pipelineResourcesHandlePool, handleIndex);
+            const u32 indexGeneration = GetHandleGeneration(deviceInternal.graphicsPipelineResourcesHandlePool, handleIndex);
             // TODO(nblane): this MUST be moved so that it can be reused
             const u64 handleData = (device.handle << DEVICE_INDEX_SHIFT)
                 | (((u64)indexGeneration) << RESOURCE_GEN_SHIFT)
                 | (handleIndex & RESOURCE_INDEX_MASK);
-            return AptnPipeline{ handleData };
+            return AptnGraphicsPipeline{ handleData };
         }
     }
     if (pipelineLayout != VK_NULL_HANDLE)
@@ -645,11 +645,114 @@ AptnPipeline DeviceManager::CreatePipeline(AptnDevice device, const AptnPipeline
     return { AptnInvalidHandle };
 }
 
-void DeviceManager::DestroyPipeline(AptnPipeline pipeline)
+void DeviceManager::DestroyGraphicsPipeline(AptnGraphicsPipeline pipeline)
 {
     DeviceInternal& deviceInternal = GetDeviceInternal(pipeline);
-    PipelineInternal& pipelineInternal = GetPipelineInternal(pipeline);
+    GraphicsPipelineInternal& pipelineInternal = GetGraphicsPipelineInternal(pipeline);
     vkDestroyPipeline(deviceInternal.handle, pipelineInternal.vkHandle, nullptr);
 
-    PushFreedHandleIndex(deviceInternal.pipelineResourcesHandlePool, GetHandleIndex(pipeline));
+    PushFreedHandleIndex(deviceInternal.graphicsPipelineResourcesHandlePool, GetHandleIndex(pipeline));
+}
+
+AptnComputePipeline DeviceManager::CreateComputePipeline(AptnDevice device, const AptnComputePipelineCreationParams& params)
+{
+    // Find VkPipeline handles for API handles
+    DeviceInternal& deviceInternal = DeviceInternalFrom(device);
+
+    const VkShaderModuleCreateInfo shaderInfo{
+        .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+        .codeSize = params.computeShader.code.SizeInBytes(),
+        .pCode = params.computeShader.code.GetData(),
+    };
+
+    const VkPipelineShaderStageCreateInfo shaderStage
+    {
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+        .pNext = &shaderInfo,
+        .stage = VK_SHADER_STAGE_COMPUTE_BIT,
+        .pName = params.computeShader.entryName
+    };
+
+    VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
+    if (!params.pipelineDesc.useDescriptorHeaps)
+    {
+        AptnPipelineDescription pipelineDesc = params.pipelineDesc;
+        DynamicArray<VkDescriptorSetLayout> vkLayouts;
+        vkLayouts.Reserve(pipelineDesc.descriptorSets.Size());
+        for (const AptnDescriptorSetLayout& dsLayout : pipelineDesc.descriptorSets)
+        {
+            const DescriptorSetLayoutInternal& dslInternal = GetDescriptorSetLayoutInternal(dsLayout);
+            vkLayouts.Add(dslInternal.vkHandle);
+        }
+
+        VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
+        pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+        pipelineLayoutInfo.setLayoutCount = vkLayouts.Size(); // Optional
+        pipelineLayoutInfo.pSetLayouts = vkLayouts.GetData(); // Optional
+        pipelineLayoutInfo.pushConstantRangeCount = 0; // Optional
+        pipelineLayoutInfo.pPushConstantRanges = nullptr; // Optional
+        const VkResult result = vkCreatePipelineLayout(deviceInternal.handle, &pipelineLayoutInfo, nullptr, &pipelineLayout);
+        CHECK_VK(result);
+    }
+
+    VkPipelineCreateFlags2CreateInfo pipelineFlagsInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_CREATE_FLAGS_2_CREATE_INFO,
+    };
+    if (params.pipelineDesc.useDescriptorHeaps)
+    {
+        pipelineFlagsInfo.flags = VK_PIPELINE_CREATE_2_DESCRIPTOR_HEAP_BIT_EXT;
+    }
+
+    // Compute Pipeline
+    const VkComputePipelineCreateInfo pipelineInfo
+    {
+        .sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
+        .pNext = &pipelineFlagsInfo,
+        .stage = shaderStage,
+        .layout = pipelineLayout,
+    };
+
+    VkPipeline pipeline = VK_NULL_HANDLE;
+    const VkResult result = vkCreateComputePipelines(deviceInternal.handle, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &pipeline);
+    CHECK_VK(result);
+    if (result == VK_SUCCESS)
+    {
+        if (pipelineLayout != VK_NULL_HANDLE)
+        {
+            vkDestroyPipelineLayout(deviceInternal.handle, pipelineLayout, nullptr);
+        }
+
+        const ComputePipelineInternal pipelineInternal
+        {
+            .vkHandle = pipeline
+        };
+        const u32 handleIndex = PopFreeHandleIndex(deviceInternal.computePipelineResourcesHandlePool);
+        if (handleIndex != InvalidHandleIndex)
+        {
+            GetComputePipelineInternalFromIndex(deviceInternal, handleIndex) = pipelineInternal;
+
+            const u32 indexGeneration = GetHandleGeneration(deviceInternal.computePipelineResourcesHandlePool, handleIndex);
+            // TODO(nblane): this MUST be moved so that it can be reused
+            const u64 handleData = (device.handle << DEVICE_INDEX_SHIFT)
+                | (((u64)indexGeneration) << RESOURCE_GEN_SHIFT)
+                | (handleIndex & RESOURCE_INDEX_MASK);
+            return AptnComputePipeline{ handleData };
+        }
+    }
+    if (pipelineLayout != VK_NULL_HANDLE)
+    {
+        vkDestroyPipelineLayout(deviceInternal.handle, pipelineLayout, nullptr);
+    }
+
+    return { AptnInvalidHandle };
+}
+
+void DeviceManager::DestroyComputePipeline(AptnComputePipeline pipeline)
+{
+    DeviceInternal& deviceInternal = GetDeviceInternal(pipeline);
+    ComputePipelineInternal& pipelineInternal = GetComputePipelineInternal(pipeline);
+    vkDestroyPipeline(deviceInternal.handle, pipelineInternal.vkHandle, nullptr);
+
+    PushFreedHandleIndex(deviceInternal.computePipelineResourcesHandlePool, GetHandleIndex(pipeline));
 }

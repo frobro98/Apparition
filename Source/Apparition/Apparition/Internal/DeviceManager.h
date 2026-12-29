@@ -115,8 +115,11 @@ public:
 	void DestroyFragmentShaderPipelineState(AptnFragmentShaderPipelineState state);
 	void DestroyFragmentOutputPipelineState(AptnFragmentOutputPipelineState state);
 
-	AptnPipeline CreatePipeline(AptnDevice device, const AptnPipelineCreationParams& params);
-	void DestroyPipeline(AptnPipeline pipeline);
+	AptnGraphicsPipeline CreateGraphicsPipeline(AptnDevice device, const AptnGraphicsPipelineCreationParams& params);
+	void DestroyGraphicsPipeline(AptnGraphicsPipeline pipeline);
+
+	AptnComputePipeline CreateComputePipeline(AptnDevice device, const AptnComputePipelineCreationParams& params);
+	void DestroyComputePipeline(AptnComputePipeline pipeline);
 #pragma endregion
 
 #pragma region Descriptor Set

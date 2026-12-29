@@ -114,7 +114,7 @@ struct FragmentOutputPipelineStateInternal
 	VkPipeline vkHandle = VK_NULL_HANDLE;
 };
 
-struct PipelineInternal
+struct GraphicsPipelineInternal
 {
 	VkPipeline vkHandle = VK_NULL_HANDLE;
 
@@ -123,6 +123,11 @@ struct PipelineInternal
 	u32 prerasterShadersIndex = 0;
 	u32 fragmentShaderIndex = 0;
 	u32 fragmentOutputIndex = 0;
+};
+
+struct ComputePipelineInternal
+{
+	VkPipeline vkHandle = VK_NULL_HANDLE;
 };
 
 struct SamplerHeapInternal
@@ -193,7 +198,8 @@ struct DeviceInternal
 	HandlePool prerasterShadersResourcesHandlePool;
 	HandlePool fragmentShaderResourcesHandlePool;
 	HandlePool fragmentOutputResourcesHandlePool;
-	HandlePool pipelineResourcesHandlePool;
+	HandlePool graphicsPipelineResourcesHandlePool;
+	HandlePool computePipelineResourcesHandlePool;
 	HandlePool samplerHeapsHandlePool;
 	HandlePool resourceHeapsHandlePool;
 	HandlePool descriptorSetLayoutsHandlePool;
@@ -211,7 +217,8 @@ struct DeviceInternal
 	DynamicArray<PrerasterShadersPipelineStateInternal> prerasterShadersResources;
 	DynamicArray<FragmentShaderPipelineStateInternal> fragmentShaderResources;
 	DynamicArray<FragmentOutputPipelineStateInternal> fragmentOutputResources;
-	DynamicArray<PipelineInternal> pipelineResources;
+	DynamicArray<GraphicsPipelineInternal> graphicsPipelineResources;
+	DynamicArray<ComputePipelineInternal> computePipelineResources;
 	DynamicArray<SamplerHeapInternal> samplerHeaps;
 	DynamicArray<ResourceHeapInternal> resourceHeaps;
 	DynamicArray<DescriptorSetLayoutInternal> descriptorSetLayouts;

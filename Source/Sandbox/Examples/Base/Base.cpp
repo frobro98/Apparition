@@ -11,7 +11,7 @@ AptnDevice device;
 AptnQueue graphicsQueue;
 AptnCommandPool commandPool;
 
-AptnPipeline pipeline;
+AptnGraphicsPipeline pipeline;
 
 AptnBuffer vertexBuffer;
 AptnBuffer indexBuffer;
@@ -33,7 +33,7 @@ static const StaticArray<u16, 6> indices = {
 	 2, 1, 0, 0, 3, 2
 };
 
-AptnPipeline CreateBasicGraphicsPipeline(AptnDevice deviceHandle, AptnImageFormat backbufferFormat)
+AptnGraphicsPipeline CreateBasicGraphicsPipeline(AptnDevice deviceHandle, AptnImageFormat backbufferFormat)
 {
 	// Vertex Input
 	StaticArray attributes{
@@ -148,7 +148,7 @@ AptnPipeline CreateBasicGraphicsPipeline(AptnDevice deviceHandle, AptnImageForma
 		fragmentOutput = Apparition::CreateFragmentOutputPipelineState(deviceHandle, params);
 	}
 
-	AptnPipelineCreationParams params
+	AptnGraphicsPipelineCreationParams params
 	{
 		//.pipelineDesc = No pipeline desc yet
 
@@ -157,7 +157,7 @@ AptnPipeline CreateBasicGraphicsPipeline(AptnDevice deviceHandle, AptnImageForma
 		.fragmentShader = fragmentShader,
 		.fragmentOutput = fragmentOutput
 	};
-	return Apparition::CreatePipeline(deviceHandle, params);
+	return Apparition::CreateGraphicsPipeline(deviceHandle, params);
 }
 }
 
@@ -388,7 +388,7 @@ void DestroyBaseExample(/*AptnDevice device*/)
 {
 	Apparition::WaitForIdle(graphicsQueue);
 
-	Apparition::DestroyPipeline(pipeline);
+	Apparition::DestroyGraphicsPipeline(pipeline);
 
 	Apparition::DestroyCommandPool(commandPool);
 
